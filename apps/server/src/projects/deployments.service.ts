@@ -130,6 +130,7 @@ import {
 } from './build-recovery';
 import { buildStartedAtFrom } from './build-timing';
 import { ReleasesService } from './releases.service';
+import { normalizeNotes, notesAuditMetadata } from './notes';
 import { DatabaseCheckpointsService } from './database-checkpoints.service';
 import type { DeployStrategy } from '../kubernetes/rollout-strategy';
 import {
@@ -3217,6 +3218,59 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       targetId: deploymentId,
       targetLabel: trimmed,
       metadata: { displayName: [previousEffective, trimmed] }
+    });
+
+    return this.getDeployment(deploymentId);
+  }
+
+  async updateDeploymentNotes(
+    deploymentId: string,
+    notes: unknown,
+    clerkId: string,
+    userData?: {
+      email?: string;
+      username?: string;
+      firstName?: string;
+      lastName?: string;
+      imageUrl?: string;
+    }
+  ) {
+    const user = await this.usersService.findOrCreateByClerkId(clerkId, userData);
+    if (!user) throw new NotFoundException('User not found');
+
+    const deployment = await this.prisma.deployment.findUnique({
+      where: { id: deploymentId },
+      select: {
+        id: true,
+        name: true,
+        displayName: true,
+        notes: true,
+        projectId: true,
+        project: { select: { organizationId: true } }
+      }
+    });
+    if (!deployment) throw new NotFoundException(`Deployment ${deploymentId} not found`);
+
+    await this.authz.requireProjectEdit(deployment.projectId, user.id, 'edit deployment notes');
+
+    const previous = deployment.notes;
+    const next = normalizeNotes(notes);
+    await this.prisma.deployment.update({
+      where: { id: deploymentId },
+      data: { notes: next }
+    });
+
+    void this.audit.log({
+      action: 'deployment.notes_updated',
+      actorUserId: user.id,
+      actorEmail: user.email,
+      organizationId: deployment.project.organizationId,
+      projectId: deployment.projectId,
+      deploymentId,
+      targetType: 'deployment',
+      targetId: deploymentId,
+      targetLabel: deployment.displayName ?? deployment.name,
+      metadata: notesAuditMetadata(previous, next)
     });
 
     return this.getDeployment(deploymentId);

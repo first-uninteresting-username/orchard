@@ -300,6 +300,11 @@ const deploymentBase = z
     name: z.string(),
     namespace: z.string(),
     icon: z.string().nullable().optional(),
+    notes: z
+      .string()
+      .nullable()
+      .optional()
+      .describe('Markdown notes people and agents keep about how it is set up and operated'),
     image: z.string().nullable().optional(),
     replicas: z.number(),
     stopped: z.boolean(),
@@ -784,6 +789,19 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
       memoryRequestBytes: z.number().int().nullable().optional()
     }),
     response: deploymentBase
+  },
+  'PATCH /deployments/:id/notes': {
+    summary: 'Replace the Markdown notes kept on a deployment',
+    scope: 'deploy',
+    request: z.object({
+      notes: z
+        .string()
+        .nullable()
+        .describe(
+          'The complete new notes in Markdown. Replaces the old text; empty or null clears them.'
+        )
+    }),
+    response: deploymentDetail
   },
   'PATCH /deployments/:id/image': {
     summary: 'Change the container image of an image-based deployment',

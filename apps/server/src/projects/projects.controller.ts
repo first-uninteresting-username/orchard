@@ -1802,6 +1802,21 @@ export class DeploymentsController {
     });
   }
 
+  @Patch(':id/notes')
+  async updateDeploymentNotes(
+    @Param('id') id: string,
+    @Body() body: { notes?: string | null },
+    @Request() req
+  ) {
+    return this.deployments.updateDeploymentNotes(id, body?.notes ?? null, req.user.sub, {
+      email: req.user.email,
+      username: req.user.username,
+      firstName: req.user.firstName,
+      lastName: req.user.lastName,
+      imageUrl: req.user.imageUrl
+    });
+  }
+
   @Put(':id/github-repo')
   async updateDeploymentGitHubRepo(
     @Param('id') id: string,
@@ -2469,6 +2484,21 @@ export class DatabasesController {
   @Patch(':id/name')
   async renameDatabase(@Param('id') id: string, @Body() body: { name?: string }, @Request() req) {
     return this.databases.renameDatabase(id, body?.name ?? '', req.user.sub, {
+      email: req.user.email,
+      username: req.user.username,
+      firstName: req.user.firstName,
+      lastName: req.user.lastName,
+      imageUrl: req.user.imageUrl
+    });
+  }
+
+  @Patch(':id/notes')
+  async updateDatabaseNotes(
+    @Param('id') id: string,
+    @Body() body: { notes?: string | null },
+    @Request() req
+  ) {
+    return this.databases.updateDatabaseNotes(id, body?.notes ?? null, req.user.sub, {
       email: req.user.email,
       username: req.user.username,
       firstName: req.user.firstName,

@@ -358,6 +358,26 @@ Use it to park a database you are not using without losing it. \`delete_database
   );
 
   server.registerTool(
+    'update_database_notes',
+    {
+      description: `Replace the notes on a database: free-form Markdown that people and agents keep about how it is deployed and run (why it is set up this way, where its data lives, how to recover it, what not to touch).
+
+The text replaces the existing notes entirely, so read them first with \`get_database\` and send back the full updated text. Pass null or an empty string to clear them. Notes are plain text visible to everyone who can view the project, so never store secrets in them. Changing notes does not touch the database itself.`,
+      inputSchema: {
+        databaseId: z.guid().describe('The database UUID'),
+        notes: z
+          .string()
+          .nullable()
+          .describe('The complete new notes in Markdown, or null to clear')
+      }
+    },
+    async ({ databaseId, notes }) => {
+      const result = await client.patch(path`/databases/${databaseId}/notes`, { notes });
+      return json({ id: result?.id ?? databaseId, notes: result?.notes ?? null });
+    }
+  );
+
+  server.registerTool(
     'get_database_query_stats',
     {
       description: `The slowest queries on a database, from \`pg_stat_statements\`: normalised query text, call count, total and mean execution time, rows.

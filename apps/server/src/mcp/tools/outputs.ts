@@ -25,7 +25,8 @@ export const deploymentOutput = z.looseObject({
   name: z.string().optional(),
   status: z.string().nullable().optional(),
   replicas: z.number().nullable().optional(),
-  projectId: z.string().nullable().optional()
+  projectId: z.string().nullable().optional(),
+  notes: z.string().nullable().optional()
 });
 
 export const rolloutOutput = z.looseObject({

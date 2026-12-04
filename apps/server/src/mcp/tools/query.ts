@@ -471,7 +471,9 @@ Use \`find\` instead when you know the app by name and want its UUID.`,
   server.registerTool(
     'get_deployment',
     {
-      description: `Get deployment details: status, image, replicas, env var names, services, ingresses, volumes, health check, build config, placement and recent image history.
+      description: `Get deployment details: status, image, replicas, env var names, services, ingresses, volumes, health check, build config, placement, recent image history and \`notes\`.
+
+\`notes\` is Markdown that people and agents keep about how this deployment is set up and operated. Read it before changing the deployment, and record anything the next person should know with \`update_deployment_notes\`.
 
 The build log is omitted here because it is often megabytes. Read it with \`get_build_logs\`. Env var values are omitted too; read them with \`get_env_vars\`. Runtime logs are \`get_deployment_logs\`.`,
       inputSchema: {
@@ -614,6 +616,8 @@ Secret vars come back with \`secret: true\` and a null value. The value is write
     'get_database',
     {
       description: `Get database details AND live cluster health. The password is never included: connection strings come back with it masked as ****. Call \`get_database_connection\` when you actually need credentials.
+
+\`notes\` is Markdown that people and agents keep about how this database is set up and operated. Read it before changing the database, and update it with \`update_database_notes\`.
 
 Returns host, port, user and database name plus a \`liveStatus\` object with real-time health from Kubernetes:
 - \`ready\`: whether enough instances report ready

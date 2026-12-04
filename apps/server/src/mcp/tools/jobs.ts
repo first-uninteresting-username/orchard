@@ -80,7 +80,7 @@ export function registerJobTools(server: McpServer, client: OrchardClient) {
   server.registerTool(
     'get_job',
     {
-      description: `Get a job's full definition including its ordered steps.`,
+      description: `Get a job's full definition including its ordered steps and \`notes\`, the Markdown that people and agents keep about how the job is set up. Read the notes before changing the job, and update them with \`update_job_notes\`.`,
       inputSchema: {
         jobId: z.guid().describe('The job UUID')
       }
@@ -143,6 +143,26 @@ export function registerJobTools(server: McpServer, client: OrchardClient) {
       }
       const result = await client.patch(path`/jobs/${jobId}`, patch);
       return json(result);
+    }
+  );
+
+  server.registerTool(
+    'update_job_notes',
+    {
+      description: `Replace the notes on a job: free-form Markdown that people and agents keep about how it is deployed and run (why it is set up this way, where its data lives, how to recover it, what not to touch).
+
+The text replaces the existing notes entirely, so read them first with \`get_job\` and send back the full updated text. Pass null or an empty string to clear them. Notes are plain text visible to everyone who can view the project, so never store secrets in them. Changing notes does not touch the job itself.`,
+      inputSchema: {
+        jobId: z.guid().describe('The job UUID'),
+        notes: z
+          .string()
+          .nullable()
+          .describe('The complete new notes in Markdown, or null to clear')
+      }
+    },
+    async ({ jobId, notes }) => {
+      const result = await client.patch(path`/jobs/${jobId}/notes`, { notes });
+      return json({ id: result?.id ?? jobId, notes: result?.notes ?? null });
     }
   );
 

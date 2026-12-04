@@ -47,6 +47,11 @@ const databaseSchema = z
     environmentId: z.string().nullish(),
     templateInstanceId: z.string().nullish(),
     name: z.string(),
+    notes: z
+      .string()
+      .nullable()
+      .optional()
+      .describe('Markdown notes people and agents keep about how it is set up and operated'),
     dbName: z.string(),
     dbUser: z.string(),
     dbPassword: z.string().nullable(),
@@ -242,6 +247,19 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
     request: z.object({
       cpuRequestMilli: z.number().int().positive().nullish(),
       memoryRequestBytes: z.number().int().positive().nullish()
+    }),
+    response: databaseSchema
+  },
+  'PATCH /databases/:id/notes': {
+    summary: 'Replace the Markdown notes kept on a database',
+    scope: 'deploy',
+    request: z.object({
+      notes: z
+        .string()
+        .nullable()
+        .describe(
+          'The complete new notes in Markdown. Replaces the old text; empty or null clears them.'
+        )
     }),
     response: databaseSchema
   },

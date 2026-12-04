@@ -4090,6 +4090,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "PATCH /databases/:id/notes": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DatabasesController.updateDatabaseNotes",
+    "params": ["id:database"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "PATCH /databases/:id/protection": {
     "class": "resource-scoped",
     "auth": "authenticated",
@@ -4193,6 +4202,15 @@
     "class": "resource-scoped",
     "auth": "authenticated",
     "handler": "DeploymentsController.renameDeployment",
+    "params": ["id:deployment"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "PATCH /deployments/:id/notes": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "DeploymentsController.updateDeploymentNotes",
     "params": ["id:deployment"],
     "queryIds": [],
     "bodyIds": [],
@@ -4350,6 +4368,15 @@
     "params": ["id:job"],
     "queryIds": [],
     "bodyIds": ["nodePoolId"],
+    "unseeded": []
+  },
+  "PATCH /jobs/:id/notes": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "JobsController.updateJobNotes",
+    "params": ["id:job"],
+    "queryIds": [],
+    "bodyIds": [],
     "unseeded": []
   },
   "PATCH /observe/deployments/:id/errors/:fingerprint": {

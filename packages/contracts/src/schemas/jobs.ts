@@ -140,6 +140,11 @@ const jobSummary = z
     id: z.string(),
     name: z.string(),
     description: z.string().nullable(),
+    notes: z
+      .string()
+      .nullable()
+      .optional()
+      .describe('Markdown notes people and agents keep about how it is set up and operated'),
     projectId: z.string(),
     projectName: z.string().optional(),
     projectSlug: z.string().optional(),
@@ -259,6 +264,18 @@ export const attachments: Record<`${string} /${string}`, RouteAttachment> = {
   'PATCH /jobs/:id': {
     summary: "Update a job's name, description, schedule, concurrency policy, or enabled state",
     request: jobPatchRequest,
+    response: jobDetail
+  },
+  'PATCH /jobs/:id/notes': {
+    summary: 'Replace the Markdown notes kept on a job',
+    request: z.object({
+      notes: z
+        .string()
+        .nullable()
+        .describe(
+          'The complete new notes in Markdown. Replaces the old text; empty or null clears them.'
+        )
+    }),
     response: jobDetail
   },
   'PUT /jobs/:id/steps': {

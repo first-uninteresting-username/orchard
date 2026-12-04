@@ -13,6 +13,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { SecretCryptoService } from '../crypto/secret-crypto.service';
 import { applyEnvKeepRules } from '../projects/env-write-rules';
 import { assertImageOwnedByProject } from '../projects/image-ownership';
+import { normalizeNotes } from '../projects/notes';
 
 export const JOB_STEP_TYPES = ['app', 'image', 'script'] as const;
 export type JobStepType = (typeof JOB_STEP_TYPES)[number];
@@ -355,6 +356,15 @@ export class JobsService {
     };
   }
 
+  async updateNotes(jobId: string, notes: unknown) {
+    const job = await this.getJobOrThrow(jobId);
+    const previous = job.notes ?? null;
+    const next = normalizeNotes(notes);
+    await this.prisma.job.update({ where: { id: jobId }, data: { notes: next } });
+    this.emitJobChanged(job.project.organizationId, jobId, job.projectId);
+    return { previous, job: await this.getJobDetail(jobId) };
+  }
+
   async replaceSteps(jobId: string, stepInputs: JobStepInput[]) {
     const job = await this.getJobOrThrow(jobId);
     const previous = await this.prisma.jobStep.findMany({
@@ -461,6 +471,7 @@ export class JobsService {
       id: job.id,
       name: job.name,
       description: job.description,
+      notes: job.notes ?? null,
       projectId: job.projectId,
       projectName: job.project?.name,
       projectSlug: job.project?.slug,

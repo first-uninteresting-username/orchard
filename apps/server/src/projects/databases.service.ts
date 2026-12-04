@@ -78,6 +78,7 @@ import {
 import { InstanceSettingsService } from '../instance-settings/instance-settings.service';
 import { SecretCryptoService } from '../crypto/secret-crypto.service';
 import { signalEnvironmentEnvChanged } from '../env/env-change-signal';
+import { normalizeNotes, notesAuditMetadata } from './notes';
 import {
   databaseStatusFor,
   type ClusterSnapshot,
@@ -2254,6 +2255,57 @@ export class DatabasesService {
       targetId: databaseId,
       targetLabel: trimmed,
       metadata: { name: [database.name, trimmed] }
+    });
+
+    return sealDatabaseCredentials(updated);
+  }
+
+  async updateDatabaseNotes(
+    databaseId: string,
+    notes: unknown,
+    clerkId: string,
+    userData?: {
+      email?: string;
+      username?: string;
+      firstName?: string;
+      lastName?: string;
+      imageUrl?: string;
+    }
+  ) {
+    const user = await this.usersService.findOrCreateByClerkId(clerkId, userData);
+    if (!user) throw new NotFoundException('User not found');
+
+    const database = await this.prisma.database.findUnique({
+      where: { id: databaseId },
+      select: {
+        id: true,
+        name: true,
+        notes: true,
+        projectId: true,
+        project: { select: { organizationId: true } }
+      }
+    });
+    if (!database) throw new NotFoundException('Database not found');
+
+    await this.authz.requireProjectEdit(database.projectId, user.id, 'edit database notes');
+
+    const previous = database.notes;
+    const next = normalizeNotes(notes);
+    const updated = await this.prisma.database.update({
+      where: { id: databaseId },
+      data: { notes: next }
+    });
+
+    void this.audit.log({
+      action: 'database.notes_updated',
+      actorUserId: user.id,
+      actorEmail: user.email,
+      organizationId: database.project.organizationId,
+      projectId: database.projectId,
+      targetType: 'database',
+      targetId: databaseId,
+      targetLabel: database.name,
+      metadata: notesAuditMetadata(previous, next)
     });
 
     return sealDatabaseCredentials(updated);

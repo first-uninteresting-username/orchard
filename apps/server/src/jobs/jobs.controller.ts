@@ -20,6 +20,7 @@ import { AuditService } from '../audit/audit.service';
 import { JobsService, JobInput, JobPatchInput, JobStepInput } from './jobs.service';
 import { JobsOrchestratorService } from './jobs-orchestrator.service';
 import { NodesService } from '../nodes/nodes.service';
+import { notesAuditMetadata } from '../projects/notes';
 
 function userData(req: any) {
   return {
@@ -140,6 +141,27 @@ export class JobsController {
       targetType: 'job',
       targetId: id,
       targetLabel: updated.name
+    });
+    return updated;
+  }
+
+  @Patch('jobs/:id/notes')
+  async updateJobNotes(
+    @Param('id') id: string,
+    @Body() body: { notes?: string | null },
+    @Request() req
+  ) {
+    const { job, user } = await this.assertJobEdit(id, req, 'edit job notes');
+    const { previous, job: updated } = await this.jobs.updateNotes(id, body?.notes ?? null);
+    await this.audit.log({
+      action: 'job.notes_updated',
+      actorUserId: user.id,
+      projectId: job.projectId,
+      organizationId: job.project.organizationId,
+      targetType: 'job',
+      targetId: id,
+      targetLabel: updated.name,
+      metadata: notesAuditMetadata(previous, updated.notes)
     });
     return updated;
   }
