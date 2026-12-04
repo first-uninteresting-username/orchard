@@ -37,6 +37,7 @@ type databaseModel struct {
 	Host          types.String `tfsdk:"host"`
 	Port          types.Int64  `tfsdk:"port"`
 	DatabaseName  types.String `tfsdk:"database_name"`
+	Notes         types.String `tfsdk:"notes"`
 }
 
 func newDatabaseResource() resource.Resource { return &databaseResource{} }
@@ -49,6 +50,7 @@ func (r *databaseResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 	resp.Schema = schema.Schema{
 		Description: "A managed Postgres database. Credentials never enter state: bind it to an app with orchard_env_var and a `${{resource.<name>.connection_string}}` reference.",
 		Attributes: map[string]schema.Attribute{
+			"notes": notesAttribute("database"),
 			"id": schema.StringAttribute{
 				Computed:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
@@ -110,6 +112,7 @@ func (r *databaseResource) fill(m *databaseModel, raw map[string]any) {
 	m.Host = types.StringValue(str(raw, "host"))
 	m.Port = types.Int64Value(num(raw, "port"))
 	m.DatabaseName = types.StringValue(str(raw, "dbName"))
+	m.Notes = fillNotes(m.Notes, raw)
 }
 
 func (r *databaseResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
@@ -135,6 +138,13 @@ func (r *databaseResource) Create(ctx context.Context, req resource.CreateReques
 	if err := send(ctx, r.client, http.MethodPost, "/projects/"+esc(plan.ProjectID.ValueString())+"/databases", body, &raw); err != nil {
 		resp.Diagnostics.AddError("Couldn't create database", err.Error())
 		return
+	}
+	if notesChanged(plan.Notes, types.StringNull()) {
+		if notes, err := writeNotes(ctx, r.client, "databases", str(raw, "id"), plan.Notes); err != nil {
+			resp.Diagnostics.AddError("Couldn't set database notes", err.Error())
+		} else {
+			raw["notes"] = notes
+		}
 	}
 	r.fill(&plan, raw)
 	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
@@ -169,6 +179,12 @@ func (r *databaseResource) Update(ctx context.Context, req resource.UpdateReques
 	if plan.Name.ValueString() != state.Name.ValueString() {
 		if err := send(ctx, r.client, http.MethodPatch, "/databases/"+esc(state.ID.ValueString())+"/name", map[string]any{"name": plan.Name.ValueString()}, nil); err != nil {
 			resp.Diagnostics.AddError("Couldn't rename database", err.Error())
+			return
+		}
+	}
+	if notesChanged(plan.Notes, state.Notes) {
+		if _, err := writeNotes(ctx, r.client, "databases", state.ID.ValueString(), plan.Notes); err != nil {
+			resp.Diagnostics.AddError("Couldn't change database notes", err.Error())
 			return
 		}
 	}

@@ -62,6 +62,7 @@ func deployCmd() *cobra.Command {
 		deployWebhookTokenCmd(),
 		deployGithubDeploymentsCmd(),
 		deployIconCmd(),
+		notesCmd("deployment", "deployments"),
 	)
 	return c
 }

@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"reflect"
 	"strings"
 	"testing"
@@ -913,5 +914,70 @@ func TestDeployRebuildWaitFallsBackToBuildStatus(t *testing.T) {
 	}
 	if polls != 1 {
 		t.Errorf("status polls = %d, want 1", polls)
+	}
+}
+
+func TestNotesSetGetClear(t *testing.T) {
+	type call struct {
+		method, path string
+		body         map[string]any
+	}
+	var calls []call
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		c := call{method: r.Method, path: r.URL.Path}
+		if r.Method == http.MethodPatch {
+			c.body = deployDecodeBody(t, r)
+		}
+		calls = append(calls, c)
+		io.WriteString(w, `{"id":"x1","notes":"# Runbook"}`)
+	}))
+	defer srv.Close()
+
+	cases := []struct {
+		args []string
+		want call
+	}{
+		{[]string{"deploy", "notes", "set", "x1", "# Runbook"}, call{http.MethodPatch, "/apiv1/deployments/x1/notes", map[string]any{"notes": "# Runbook"}}},
+		{[]string{"db", "notes", "clear", "x1", "--yes"}, call{http.MethodPatch, "/apiv1/databases/x1/notes", map[string]any{"notes": nil}}},
+		{[]string{"job", "notes", "get", "x1", "-o", "json"}, call{http.MethodGet, "/apiv1/jobs/x1", nil}},
+	}
+	for _, tc := range cases {
+		calls = nil
+		root := deployTestRoot(t, srv.URL)
+		root.SetArgs(tc.args)
+		if err := root.Execute(); err != nil {
+			t.Fatalf("%v: %v", tc.args, err)
+		}
+		if len(calls) != 1 || !reflect.DeepEqual(calls[0], tc.want) {
+			t.Errorf("%v: calls = %+v, want %+v", tc.args, calls, tc.want)
+		}
+	}
+}
+
+func TestNotesSetFromFile(t *testing.T) {
+	var body map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body = deployDecodeBody(t, r)
+		io.WriteString(w, `{"id":"j1"}`)
+	}))
+	defer srv.Close()
+
+	path := t.TempDir() + "/notes.md"
+	if err := os.WriteFile(path, []byte("Runs after the nightly backup\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	root := deployTestRoot(t, srv.URL)
+	root.SetArgs([]string{"job", "notes", "set", "j1", "--file", path})
+	if err := root.Execute(); err != nil {
+		t.Fatalf("job notes set: %v", err)
+	}
+	if body["notes"] != "Runs after the nightly backup\n" {
+		t.Errorf("notes = %q", body["notes"])
+	}
+
+	root = deployTestRoot(t, srv.URL)
+	root.SetArgs([]string{"job", "notes", "set", "j1", "text", "--file", path})
+	if err := root.Execute(); err == nil {
+		t.Error("text and --file together should be a usage error")
 	}
 }

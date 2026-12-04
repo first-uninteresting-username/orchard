@@ -58,6 +58,7 @@ func dbCmd() *cobra.Command {
 		dbSettingsCmd(),
 		dbPublicCmd(),
 		dbRotatePasswordCmd(),
+		notesCmd("database", "databases"),
 		dbResourcesCmd(),
 		dbStorageCmd(),
 	)

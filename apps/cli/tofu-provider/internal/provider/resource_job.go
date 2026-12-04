@@ -40,6 +40,7 @@ type jobModel struct {
 	TimeZone  types.String   `tfsdk:"time_zone"`
 	Enabled   types.Bool     `tfsdk:"enabled"`
 	Steps     []jobStepModel `tfsdk:"steps"`
+	Notes     types.String   `tfsdk:"notes"`
 }
 
 func newJobResource() resource.Resource { return &jobResource{} }
@@ -52,6 +53,7 @@ func (r *jobResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 	resp.Schema = schema.Schema{
 		Description: "A scheduled or on-demand job made of image steps run in order.",
 		Attributes: map[string]schema.Attribute{
+			"notes": notesAttribute("job"),
 			"id": schema.StringAttribute{
 				Computed:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
@@ -120,6 +122,7 @@ func (r *jobResource) fill(m *jobModel, raw map[string]any) {
 		m.TimeZone = types.StringNull()
 	}
 	m.Enabled = types.BoolValue(boolean(raw, "enabled"))
+	m.Notes = fillNotes(m.Notes, raw)
 	steps := list(raw["steps"])
 	if len(steps) > 0 {
 		m.Steps = nil
@@ -156,6 +159,13 @@ func (r *jobResource) Create(ctx context.Context, req resource.CreateRequest, re
 	if err := send(ctx, r.client, http.MethodPost, "/projects/"+esc(plan.ProjectID.ValueString())+"/jobs", body, &raw); err != nil {
 		resp.Diagnostics.AddError("Couldn't create job", err.Error())
 		return
+	}
+	if notesChanged(plan.Notes, types.StringNull()) {
+		if notes, err := writeNotes(ctx, r.client, "jobs", str(raw, "id"), plan.Notes); err != nil {
+			resp.Diagnostics.AddError("Couldn't set job notes", err.Error())
+		} else {
+			raw["notes"] = notes
+		}
 	}
 	r.fill(&plan, raw)
 	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
@@ -207,6 +217,12 @@ func (r *jobResource) Update(ctx context.Context, req resource.UpdateRequest, re
 	if err := send(ctx, r.client, http.MethodPut, "/jobs/"+esc(id)+"/steps", map[string]any{"steps": r.stepsBody(plan)}, nil); err != nil {
 		resp.Diagnostics.AddError("Couldn't update job steps", err.Error())
 		return
+	}
+	if notesChanged(plan.Notes, state.Notes) {
+		if _, err := writeNotes(ctx, r.client, "jobs", id, plan.Notes); err != nil {
+			resp.Diagnostics.AddError("Couldn't change job notes", err.Error())
+			return
+		}
 	}
 	plan.ID = state.ID
 	var raw map[string]any

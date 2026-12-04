@@ -6,6 +6,7 @@ import (
 
 	fwprovider "github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 // Every resource must answer Metadata and Schema without touching the API,
@@ -86,5 +87,43 @@ func TestJSONHelpersTolerateShapes(t *testing.T) {
 	}
 	if list("nope") != nil {
 		t.Errorf("list of a non-list should be nil")
+	}
+}
+
+func TestNotesFollowTheServerButKeepTrailingWhitespaceFromConfig(t *testing.T) {
+	configured := types.StringValue("# Runbook\n")
+	if got := fillNotes(configured, map[string]any{"notes": "# Runbook"}); got != configured {
+		t.Errorf("fill kept %v, want the configured value", got)
+	}
+	if got := fillNotes(types.StringValue(""), map[string]any{"notes": nil}); got.ValueString() != "" || got.IsNull() {
+		t.Errorf("empty config with no notes = %v, want empty string", got)
+	}
+	if got := fillNotes(types.StringNull(), map[string]any{"notes": "edited in the dashboard"}); got.ValueString() != "edited in the dashboard" {
+		t.Errorf("unmanaged notes = %v", got)
+	}
+	if got := fillNotes(configured, map[string]any{"notes": "changed elsewhere"}); got.ValueString() != "changed elsewhere" {
+		t.Errorf("drift = %v, want the server value", got)
+	}
+	if got := fillNotes(types.StringUnknown(), map[string]any{}); !got.IsNull() {
+		t.Errorf("no notes = %v, want null", got)
+	}
+}
+
+func TestNotesChanged(t *testing.T) {
+	cases := []struct {
+		plan, state types.String
+		want        bool
+	}{
+		{types.StringNull(), types.StringValue("x"), false},
+		{types.StringUnknown(), types.StringValue("x"), false},
+		{types.StringValue("x\n"), types.StringValue("x"), false},
+		{types.StringValue("y"), types.StringValue("x"), true},
+		{types.StringValue(""), types.StringValue("x"), true},
+		{types.StringValue("x"), types.StringNull(), true},
+	}
+	for _, c := range cases {
+		if got := notesChanged(c.plan, c.state); got != c.want {
+			t.Errorf("notesChanged(%v, %v) = %v, want %v", c.plan, c.state, got, c.want)
+		}
 	}
 }

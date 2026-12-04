@@ -134,6 +134,7 @@ var routeCoverage = map[string]string{
 	// deployments: config
 	"PUT /deployments/:id/env":                    "deploy env set",
 	"PATCH /deployments/:id/resources":            "deploy resources set",
+	"PATCH /deployments/:id/notes":                "deploy notes set / clear",
 	"PUT /deployments/:id/volumes":                "deploy volumes set",
 	"PATCH /deployments/:id/strategy":             "deploy strategy set",
 	"GET /deployments/:id/releases":               "deploy releases",
@@ -209,6 +210,7 @@ var routeCoverage = map[string]string{
 	"POST /databases/:id/public":             "db public enable",
 	"DELETE /databases/:id/public":           "db public disable",
 	"PATCH /databases/:id/resources":         "db resources set",
+	"PATCH /databases/:id/notes":             "db notes set / clear",
 	"PATCH /databases/:id/storage":           "db storage expand",
 
 	// databases: recovery, health and protection
@@ -347,6 +349,7 @@ var routeCoverage = map[string]string{
 	"POST /projects/:projectId/jobs":         "job create",
 	"GET /jobs/:id":                          "job get",
 	"PATCH /jobs/:id":                        "job update",
+	"PATCH /jobs/:id/notes":                  "job notes set / clear",
 	"DELETE /jobs/:id":                       "job delete",
 	"PUT /jobs/:id/steps":                    "job steps set",
 	"POST /jobs/:id/runs":                    "job run",

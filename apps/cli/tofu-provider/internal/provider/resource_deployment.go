@@ -41,6 +41,7 @@ type deploymentModel struct {
 	Status        types.String `tfsdk:"status"`
 	Namespace     types.String `tfsdk:"namespace"`
 	InternalURL   types.String `tfsdk:"internal_url"`
+	Notes         types.String `tfsdk:"notes"`
 }
 
 func newDeploymentResource() resource.Resource { return &deploymentResource{} }
@@ -106,6 +107,7 @@ func (r *deploymentResource) Schema(_ context.Context, _ resource.SchemaRequest,
 			"status":       schema.StringAttribute{Computed: true},
 			"namespace":    schema.StringAttribute{Computed: true},
 			"internal_url": schema.StringAttribute{Computed: true, Description: "Private address other apps on the project can use."},
+			"notes":        notesAttribute("app"),
 		},
 	}
 }
@@ -149,6 +151,7 @@ func (r *deploymentResource) fill(m *deploymentModel, raw map[string]any) {
 		m.AutoURL = types.BoolValue(true)
 	}
 	m.InternalURL = types.StringValue(internal)
+	m.Notes = fillNotes(m.Notes, raw)
 }
 
 func (r *deploymentResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
@@ -175,6 +178,13 @@ func (r *deploymentResource) Create(ctx context.Context, req resource.CreateRequ
 	if err := send(ctx, r.client, http.MethodPost, "/projects/"+esc(plan.ProjectID.ValueString())+"/deployments", body, &raw); err != nil {
 		resp.Diagnostics.AddError("Couldn't create app", err.Error())
 		return
+	}
+	if notesChanged(plan.Notes, types.StringNull()) {
+		if notes, err := writeNotes(ctx, r.client, "deployments", str(raw, "id"), plan.Notes); err != nil {
+			resp.Diagnostics.AddError("Couldn't set app notes", err.Error())
+		} else {
+			raw["notes"] = notes
+		}
 	}
 	r.fill(&plan, raw)
 	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
@@ -216,6 +226,12 @@ func (r *deploymentResource) Update(ctx context.Context, req resource.UpdateRequ
 	if plan.Replicas.ValueInt64() != state.Replicas.ValueInt64() {
 		if err := send(ctx, r.client, http.MethodPost, "/deployments/"+esc(id)+"/scale", map[string]any{"replicas": plan.Replicas.ValueInt64()}, nil); err != nil {
 			resp.Diagnostics.AddError("Couldn't scale app", err.Error())
+			return
+		}
+	}
+	if notesChanged(plan.Notes, state.Notes) {
+		if _, err := writeNotes(ctx, r.client, "deployments", id, plan.Notes); err != nil {
+			resp.Diagnostics.AddError("Couldn't change app notes", err.Error())
 			return
 		}
 	}
