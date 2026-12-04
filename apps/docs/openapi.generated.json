@@ -6905,6 +6905,13 @@
                         "null"
                       ]
                     },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "pgParameters": {
                       "additionalProperties": {
                         "type": "string"
@@ -8420,6 +8427,340 @@
         ]
       }
     },
+    "/databases/{id}/notes": {
+      "patch": {
+        "description": "Auth: authenticated (scope: deploy)",
+        "operationId": "databases_notes_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "notes": {
+                    "description": "The complete new notes in Markdown. Replaces the old text; empty or null clears them.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "notes"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {
+                    "backupScheduleCron": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "clusterName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "containerName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "cpuRequestMilli": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "createdBy": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "creator": {
+                      "additionalProperties": {},
+                      "properties": {
+                        "email": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "firstName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "lastName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "username": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "dbName": {
+                      "type": "string"
+                    },
+                    "dbPassword": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "dbUser": {
+                      "type": "string"
+                    },
+                    "environmentId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "host": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "importBoosted": {
+                      "type": "boolean"
+                    },
+                    "installedExtensions": {},
+                    "liveStatus": {
+                      "additionalProperties": {},
+                      "properties": {
+                        "conditions": {
+                          "items": {
+                            "additionalProperties": {},
+                            "properties": {},
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "connections": {
+                          "type": "number"
+                        },
+                        "currentPrimary": {
+                          "type": "string"
+                        },
+                        "exists": {
+                          "type": "boolean"
+                        },
+                        "lastTerminationAt": {
+                          "type": "string"
+                        },
+                        "lastTerminationExitCode": {
+                          "type": "number"
+                        },
+                        "lastTerminationReason": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "phase": {
+                          "type": "string"
+                        },
+                        "ready": {
+                          "type": "boolean"
+                        },
+                        "readyReplicas": {
+                          "type": "number"
+                        },
+                        "replicas": {
+                          "type": "number"
+                        },
+                        "restartCount": {
+                          "type": "number"
+                        },
+                        "size": {
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "memoryRequestBytes": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "mode": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "namespace": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pgParameters": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "port": {
+                      "type": "number"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "publicEnabled": {
+                      "type": "boolean"
+                    },
+                    "publicIp": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "publicPort": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "r2ProxyAccessKey": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "r2ProxySecret": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "sharedPreloadLibs": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "storageSize": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "templateInstanceId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "projectId",
+                    "name",
+                    "dbName",
+                    "dbUser",
+                    "dbPassword",
+                    "status",
+                    "host",
+                    "port",
+                    "mode",
+                    "importBoosted",
+                    "publicEnabled",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Replace the Markdown notes kept on a database",
+        "tags": [
+          "databases"
+        ]
+      }
+    },
     "/databases/{id}/operations": {
       "get": {
         "description": "Auth: authenticated",
@@ -9396,6 +9737,13 @@
                       "type": "string"
                     },
                     "namespace": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
                       "type": [
                         "string",
                         "null"
@@ -11460,6 +11808,13 @@
                     "namespace": {
                       "type": "string"
                     },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "outputDirectory": {
                       "type": [
                         "string",
@@ -13000,6 +13355,13 @@
                     "namespace": {
                       "type": "string"
                     },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "outputDirectory": {
                       "type": [
                         "string",
@@ -14510,6 +14872,13 @@
                     "namespace": {
                       "type": "string"
                     },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "outputDirectory": {
                       "type": [
                         "string",
@@ -15977,6 +16346,13 @@
                     },
                     "namespace": {
                       "type": "string"
+                    },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "outputDirectory": {
                       "type": [
@@ -17484,6 +17860,13 @@
                     "namespace": {
                       "type": "string"
                     },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "outputDirectory": {
                       "type": [
                         "string",
@@ -18968,6 +19351,13 @@
                     },
                     "namespace": {
                       "type": "string"
+                    },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "outputDirectory": {
                       "type": [
@@ -20813,6 +21203,13 @@
                     "namespace": {
                       "type": "string"
                     },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "observedAt": {
                       "type": [
                         "string",
@@ -22427,6 +22824,13 @@
                     "namespace": {
                       "type": "string"
                     },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "outputDirectory": {
                       "type": [
                         "string",
@@ -23910,6 +24314,13 @@
                     },
                     "namespace": {
                       "type": "string"
+                    },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "outputDirectory": {
                       "type": [
@@ -25792,6 +26203,13 @@
                     "namespace": {
                       "type": "string"
                     },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "observedAt": {
                       "type": [
                         "string",
@@ -27125,6 +27543,13 @@
                     "namespace": {
                       "type": "string"
                     },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "outputDirectory": {
                       "type": [
                         "string",
@@ -28073,6 +28498,13 @@
                     },
                     "namespace": {
                       "type": "string"
+                    },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "outputDirectory": {
                       "type": [
@@ -29915,6 +30347,13 @@
                     "namespace": {
                       "type": "string"
                     },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "observedAt": {
                       "type": [
                         "string",
@@ -31021,6 +31460,13 @@
                     "namespace": {
                       "type": "string"
                     },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "outputDirectory": {
                       "type": [
                         "string",
@@ -31455,6 +31901,13 @@
                     },
                     "namespace": {
                       "type": "string"
+                    },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "outputDirectory": {
                       "type": [
@@ -33095,6 +33548,13 @@
                     "namespace": {
                       "type": "string"
                     },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "outputDirectory": {
                       "type": [
                         "string",
@@ -34356,6 +34816,1684 @@
         ]
       }
     },
+    "/deployments/{id}/notes": {
+      "patch": {
+        "description": "Auth: authenticated (scope: deploy)",
+        "operationId": "deployments_notes_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "notes": {
+                    "description": "The complete new notes in Markdown. Replaces the old text; empty or null clears them.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "notes"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {
+                    "autoDeployBranch": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "autoDeployEnabled": {
+                      "type": "boolean"
+                    },
+                    "autoDeployPaths": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "availableReplicas": {
+                      "type": "number"
+                    },
+                    "buildCommand": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "builderOverride": {
+                      "enum": [
+                        "firecracker",
+                        "kubernetes",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "buildError": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "buildFromRoot": {
+                      "type": "boolean"
+                    },
+                    "buildLogs": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "buildStatus": {
+                      "type": "string"
+                    },
+                    "buildStep": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "buildStepTimestamps": {
+                      "additionalProperties": {},
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "buildType": {
+                      "enum": [
+                        "dockerfile",
+                        "railpack"
+                      ],
+                      "type": "string"
+                    },
+                    "buildWithDepot": {
+                      "type": "boolean"
+                    },
+                    "composeServiceName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "composeStackId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "cpuRequestMilli": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "createdBy": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "deployStrategy": {
+                      "enum": [
+                        "rollingUpdate",
+                        "recreate",
+                        "blueGreen"
+                      ],
+                      "type": "string"
+                    },
+                    "detectedConfig": {
+                      "additionalProperties": {},
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "devices": {
+                      "additionalProperties": {
+                        "type": "number"
+                      },
+                      "description": "Host devices attached to each pod, as extended resource name to count.",
+                      "type": "object"
+                    },
+                    "dockerfileHealthCheck": {
+                      "properties": {
+                        "command": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "interval": {
+                          "type": "number"
+                        },
+                        "retries": {
+                          "type": "number"
+                        },
+                        "startPeriod": {
+                          "type": "number"
+                        },
+                        "timeout": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "command"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "dockerfilePath": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "dockerfileTarget": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "effectiveImagePullPolicy": {
+                      "description": "What the cluster is actually doing, after deriving. Render this.",
+                      "enum": [
+                        "Always",
+                        "IfNotPresent"
+                      ],
+                      "type": "string"
+                    },
+                    "environment": {
+                      "additionalProperties": {},
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "isDefault": {
+                          "type": "boolean"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "slug",
+                        "isDefault"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "environmentId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "envVars": {
+                      "items": {
+                        "additionalProperties": {},
+                        "properties": {
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "deploymentId": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "key": {
+                            "type": "string"
+                          },
+                          "secret": {
+                            "type": "boolean"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "deploymentId",
+                          "key",
+                          "value",
+                          "secret",
+                          "createdAt",
+                          "updatedAt"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "framework": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "githubBranch": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "githubInstallationId": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "githubRepo": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "healthCheckCommand": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "healthCheckEnabled": {
+                      "type": "boolean"
+                    },
+                    "healthCheckInterval": {
+                      "type": "number"
+                    },
+                    "healthCheckOverride": {
+                      "type": "boolean"
+                    },
+                    "healthCheckPath": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "healthCheckPort": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "healthCheckRetries": {
+                      "type": "number"
+                    },
+                    "healthCheckTimeout": {
+                      "type": "number"
+                    },
+                    "healthCheckType": {
+                      "type": "string"
+                    },
+                    "icon": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "image": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "imageAutoUpdate": {
+                      "description": "Roll out new pushes of the image tag by themselves.",
+                      "type": "boolean"
+                    },
+                    "imageHistory": {
+                      "items": {
+                        "additionalProperties": {},
+                        "properties": {
+                          "branch": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "buildCompletedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "buildLogs": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "buildStartedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "commitAuthorName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "commitAuthorUsername": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "commitMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "commitSha": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "deploymentId": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "image": {
+                            "type": "string"
+                          },
+                          "isActive": {
+                            "type": "boolean"
+                          },
+                          "tag": {
+                            "type": "string"
+                          },
+                          "triggeredBy": {
+                            "additionalProperties": {},
+                            "properties": {
+                              "firstName": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "lastName": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "username": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "triggeredById": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "triggerType": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "image",
+                          "isActive",
+                          "createdAt"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "imagePullPolicy": {
+                      "description": "The override. null means it is derived from the image tag.",
+                      "enum": [
+                        "Always",
+                        "IfNotPresent",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "ingresses": {
+                      "items": {
+                        "additionalProperties": {},
+                        "properties": {
+                          "annotations": {
+                            "additionalProperties": {},
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "clusterIssuer": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "deploymentId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "entrypoints": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "environmentId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "host": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "ingressClass": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "namespace": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "pathType": {
+                            "type": "string"
+                          },
+                          "projectId": {
+                            "type": "string"
+                          },
+                          "protectionBypassSecret": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "protectionMode": {
+                            "enum": [
+                              "none",
+                              "password",
+                              "orchard"
+                            ],
+                            "type": "string"
+                          },
+                          "redirectStatus": {
+                            "anyOf": [
+                              {
+                                "enum": [
+                                  301
+                                ],
+                                "type": "number"
+                              },
+                              {
+                                "enum": [
+                                  302
+                                ],
+                                "type": "number"
+                              },
+                              {
+                                "enum": [
+                                  307
+                                ],
+                                "type": "number"
+                              },
+                              {
+                                "enum": [
+                                  308
+                                ],
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "redirectTarget": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "routes": {
+                            "items": {
+                              "additionalProperties": {},
+                              "properties": {
+                                "path": {
+                                  "type": "string"
+                                },
+                                "serviceName": {
+                                  "type": "string"
+                                },
+                                "servicePort": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "path",
+                                "serviceName",
+                                "servicePort"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "service": {
+                            "additionalProperties": {},
+                            "properties": {
+                              "createdAt": {
+                                "type": "string"
+                              },
+                              "deploymentId": {
+                                "type": "string"
+                              },
+                              "domain": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "externalIp": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "internalUrl": {
+                                "type": "string"
+                              },
+                              "internalUrls": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "type": "array"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "nodePort": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "port": {
+                                "type": "number"
+                              },
+                              "ports": {
+                                "items": {
+                                  "additionalProperties": {},
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "nodePort": {
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
+                                    "port": {
+                                      "type": "number"
+                                    },
+                                    "protocol": {
+                                      "type": "string"
+                                    },
+                                    "publicAddress": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "publicEnabled": {
+                                      "type": "boolean"
+                                    },
+                                    "publicPort": {
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
+                                    "publicStatus": {
+                                      "properties": {
+                                        "addresses": {
+                                          "items": {
+                                            "type": "string"
+                                          },
+                                          "type": "array"
+                                        },
+                                        "reason": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
+                                        },
+                                        "state": {
+                                          "enum": [
+                                            "ready",
+                                            "pending",
+                                            "failed",
+                                            "unknown"
+                                          ],
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "state",
+                                        "addresses",
+                                        "reason"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "serviceId": {
+                                      "type": "string"
+                                    },
+                                    "targetPort": {
+                                      "type": "number"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "serviceId",
+                                    "port",
+                                    "targetPort",
+                                    "protocol"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "array"
+                              },
+                              "protocol": {
+                                "type": "string"
+                              },
+                              "targetPort": {
+                                "type": "number"
+                              },
+                              "type": {
+                                "enum": [
+                                  "internal",
+                                  "external",
+                                  "ingress"
+                                ],
+                                "type": "string"
+                              },
+                              "updatedAt": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "deploymentId",
+                              "name",
+                              "type",
+                              "port",
+                              "targetPort",
+                              "protocol",
+                              "createdAt",
+                              "updatedAt"
+                            ],
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "serviceId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "statusAddress": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "templateInstanceId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "tlsEnabled": {
+                            "type": "boolean"
+                          },
+                          "tlsHosts": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "tlsSecretName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "host",
+                          "path"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "installCommand": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "livenessEnabled": {
+                      "type": "boolean"
+                    },
+                    "memoryRequestBytes": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "namespace": {
+                      "type": "string"
+                    },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "observedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "outputDirectory": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "persistentBuildCache": {
+                      "type": "boolean"
+                    },
+                    "pods": {
+                      "items": {
+                        "additionalProperties": {},
+                        "properties": {
+                          "containers": {
+                            "items": {
+                              "additionalProperties": {},
+                              "properties": {
+                                "image": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "init": {
+                                  "type": "boolean"
+                                },
+                                "lastTermination": {
+                                  "additionalProperties": {},
+                                  "properties": {
+                                    "exitCode": {
+                                      "type": [
+                                        "number",
+                                        "null"
+                                      ]
+                                    },
+                                    "finishedAt": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "reason": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "reason"
+                                  ],
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ]
+                                },
+                                "message": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "ready": {
+                                  "type": "boolean"
+                                },
+                                "reason": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "restartCount": {
+                                  "type": "number"
+                                },
+                                "startedAt": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "state": {
+                                  "enum": [
+                                    "running",
+                                    "waiting",
+                                    "terminated",
+                                    "unknown"
+                                  ],
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "cpuUsage": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "deletingAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "disruption": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "graceSeconds": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "ip": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "memoryUsage": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "nodeName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "notReadySince": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "phase": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "podIp": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "probes": {
+                            "properties": {
+                              "liveness": {
+                                "type": "boolean"
+                              },
+                              "readiness": {
+                                "type": "boolean"
+                              },
+                              "startup": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "liveness",
+                              "readiness",
+                              "startup"
+                            ],
+                            "type": "object"
+                          },
+                          "readySince": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "reason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "restartCount": {
+                            "type": "number"
+                          },
+                          "revision": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "scheduled": {
+                            "type": "boolean"
+                          },
+                          "schedulingMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "slot": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "startTime": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "unschedulableSince": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "status"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "project": {
+                      "additionalProperties": {},
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "organizationId": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "type": "object"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "readinessEnabled": {
+                      "type": "boolean"
+                    },
+                    "readyReplicas": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "replicas": {
+                      "type": "number"
+                    },
+                    "rollout": {
+                      "properties": {
+                        "available": {
+                          "type": "number"
+                        },
+                        "currentRevision": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "desired": {
+                          "type": "number"
+                        },
+                        "previous": {
+                          "properties": {
+                            "createdAt": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "hash": {
+                              "type": "string"
+                            },
+                            "image": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "number": {
+                              "type": "number"
+                            },
+                            "ready": {
+                              "type": "number"
+                            },
+                            "replicas": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "hash",
+                            "number",
+                            "image",
+                            "createdAt",
+                            "replicas",
+                            "ready"
+                          ],
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        },
+                        "ready": {
+                          "type": "number"
+                        },
+                        "reason": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "revisions": {
+                          "items": {
+                            "properties": {
+                              "createdAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "hash": {
+                                "type": "string"
+                              },
+                              "image": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "number": {
+                                "type": "number"
+                              },
+                              "ready": {
+                                "type": "number"
+                              },
+                              "replicas": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "hash",
+                              "number",
+                              "image",
+                              "createdAt",
+                              "replicas",
+                              "ready"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "state": {
+                          "enum": [
+                            "stable",
+                            "progressing",
+                            "failed"
+                          ],
+                          "type": "string"
+                        },
+                        "updated": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "currentRevision",
+                        "revisions",
+                        "desired",
+                        "updated",
+                        "ready",
+                        "available",
+                        "state",
+                        "reason"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "rootDirectory": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "services": {
+                      "items": {
+                        "additionalProperties": {},
+                        "properties": {
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "deploymentId": {
+                            "type": "string"
+                          },
+                          "domain": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "externalIp": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "internalUrl": {
+                            "type": "string"
+                          },
+                          "internalUrls": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "nodePort": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "port": {
+                            "type": "number"
+                          },
+                          "ports": {
+                            "items": {
+                              "additionalProperties": {},
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "nodePort": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
+                                },
+                                "port": {
+                                  "type": "number"
+                                },
+                                "protocol": {
+                                  "type": "string"
+                                },
+                                "publicAddress": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "publicEnabled": {
+                                  "type": "boolean"
+                                },
+                                "publicPort": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
+                                },
+                                "publicStatus": {
+                                  "properties": {
+                                    "addresses": {
+                                      "items": {
+                                        "type": "string"
+                                      },
+                                      "type": "array"
+                                    },
+                                    "reason": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "state": {
+                                      "enum": [
+                                        "ready",
+                                        "pending",
+                                        "failed",
+                                        "unknown"
+                                      ],
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "state",
+                                    "addresses",
+                                    "reason"
+                                  ],
+                                  "type": "object"
+                                },
+                                "serviceId": {
+                                  "type": "string"
+                                },
+                                "targetPort": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "serviceId",
+                                "port",
+                                "targetPort",
+                                "protocol"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "protocol": {
+                            "type": "string"
+                          },
+                          "targetPort": {
+                            "type": "number"
+                          },
+                          "type": {
+                            "enum": [
+                              "internal",
+                              "external",
+                              "ingress"
+                            ],
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "deploymentId",
+                          "name",
+                          "type",
+                          "port",
+                          "targetPort",
+                          "protocol",
+                          "createdAt",
+                          "updatedAt"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "specReplicas": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "startCommand": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "startupEnabled": {
+                      "type": "boolean"
+                    },
+                    "startupFailureThreshold": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "stopped": {
+                      "type": "boolean"
+                    },
+                    "tailscaleExposed": {
+                      "type": "boolean"
+                    },
+                    "tailscaleHostname": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "templateInstanceId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "totalCpuUsage": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "totalMemoryUsage": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "volumes": {
+                      "items": {
+                        "additionalProperties": {},
+                        "properties": {
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "deploymentId": {
+                            "type": "string"
+                          },
+                          "hostPath": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "mountPath": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "pvcName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "readOnly": {
+                            "type": "boolean"
+                          },
+                          "storageSize": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "type": {
+                            "enum": [
+                              "pvc",
+                              "hostPath",
+                              "emptyDir"
+                            ],
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "type",
+                          "mountPath",
+                          "readOnly"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "warnings": {
+                      "items": {
+                        "additionalProperties": {},
+                        "properties": {
+                          "message": {
+                            "type": "string"
+                          },
+                          "podName": {
+                            "type": "string"
+                          },
+                          "timestamp": {
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "projectId",
+                    "name",
+                    "namespace",
+                    "replicas",
+                    "stopped",
+                    "status",
+                    "buildStatus",
+                    "createdAt",
+                    "updatedAt",
+                    "warnings",
+                    "availableReplicas",
+                    "totalCpuUsage",
+                    "totalMemoryUsage"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Replace the Markdown notes kept on a deployment",
+        "tags": [
+          "deployments"
+        ]
+      }
+    },
     "/deployments/{id}/placement": {
       "patch": {
         "description": "Auth: authenticated",
@@ -35493,6 +37631,13 @@
                     "namespace": {
                       "type": "string"
                     },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "outputDirectory": {
                       "type": [
                         "string",
@@ -36320,6 +38465,13 @@
                     },
                     "namespace": {
                       "type": "string"
+                    },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "outputDirectory": {
                       "type": [
@@ -37497,6 +39649,13 @@
                     "namespace": {
                       "type": "string"
                     },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "outputDirectory": {
                       "type": [
                         "string",
@@ -38552,6 +40711,13 @@
                     },
                     "namespace": {
                       "type": "string"
+                    },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "outputDirectory": {
                       "type": [
@@ -40689,6 +42855,13 @@
                     "namespace": {
                       "type": "string"
                     },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "outputDirectory": {
                       "type": [
                         "string",
@@ -41558,6 +43731,13 @@
                     },
                     "namespace": {
                       "type": "string"
+                    },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "outputDirectory": {
                       "type": [
@@ -51337,6 +53517,13 @@
                         "namespace": {
                           "type": "string"
                         },
+                        "notes": {
+                          "description": "Markdown notes people and agents keep about how it is set up and operated",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "outputDirectory": {
                           "type": [
                             "string",
@@ -52926,6 +55113,13 @@
                         "null"
                       ]
                     },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "organizationId": {
                       "description": "Present on detail responses, absent on list responses",
                       "type": "string"
@@ -53353,6 +55547,13 @@
                         "null"
                       ]
                     },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "organizationId": {
                       "description": "Present on detail responses, absent on list responses",
                       "type": "string"
@@ -53612,6 +55813,409 @@
           }
         ],
         "summary": "Update a job's name, description, schedule, concurrency policy, or enabled state",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/jobs/{id}/notes": {
+      "patch": {
+        "description": "Auth: authenticated",
+        "operationId": "jobs_notes_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "notes": {
+                    "description": "The complete new notes in Markdown. Replaces the old text; empty or null clears them.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "notes"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {},
+                  "properties": {
+                    "concurrencyPolicy": {
+                      "enum": [
+                        "forbid",
+                        "allow"
+                      ],
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "lastRun": {
+                      "additionalProperties": {},
+                      "properties": {
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "finishedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "number": {
+                          "type": "integer"
+                        },
+                        "startedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "status": {
+                          "enum": [
+                            "pending",
+                            "running",
+                            "succeeded",
+                            "failed",
+                            "canceled",
+                            "skipped",
+                            "timed_out"
+                          ],
+                          "type": "string"
+                        },
+                        "trigger": {
+                          "enum": [
+                            "manual",
+                            "api",
+                            "cron"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "number",
+                        "status",
+                        "trigger",
+                        "startedAt",
+                        "finishedAt",
+                        "createdAt"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "nextRunAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "organizationId": {
+                      "description": "Present on detail responses, absent on list responses",
+                      "type": "string"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "projectName": {
+                      "type": "string"
+                    },
+                    "projectSlug": {
+                      "type": "string"
+                    },
+                    "recentRuns": {
+                      "items": {
+                        "additionalProperties": {},
+                        "properties": {
+                          "finishedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "number": {
+                            "type": "integer"
+                          },
+                          "startedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "enum": [
+                              "pending",
+                              "running",
+                              "succeeded",
+                              "failed",
+                              "canceled",
+                              "skipped",
+                              "timed_out"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "number",
+                          "status",
+                          "startedAt",
+                          "finishedAt"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "runTimeoutSeconds": {
+                      "type": "integer"
+                    },
+                    "scheduleCron": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "stepCount": {
+                      "type": "integer"
+                    },
+                    "steps": {
+                      "items": {
+                        "additionalProperties": {},
+                        "properties": {
+                          "command": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "cpuRequestMilli": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "deploymentId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "envVars": {
+                            "items": {
+                              "properties": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "key",
+                                "value"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "image": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "memoryRequestBytes": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "retries": {
+                            "type": "integer"
+                          },
+                          "script": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "scriptRuntime": {
+                            "enum": [
+                              "bash",
+                              "python",
+                              "node",
+                              null
+                            ],
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "stepOrder": {
+                            "type": "integer"
+                          },
+                          "timeoutSeconds": {
+                            "type": "integer"
+                          },
+                          "type": {
+                            "enum": [
+                              "script",
+                              "app",
+                              "image"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "stepOrder",
+                          "name",
+                          "type",
+                          "deploymentId",
+                          "image",
+                          "command",
+                          "script",
+                          "scriptRuntime",
+                          "envVars",
+                          "cpuRequestMilli",
+                          "memoryRequestBytes",
+                          "timeoutSeconds",
+                          "retries"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "stepSummaries": {
+                      "items": {
+                        "additionalProperties": {},
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "enum": [
+                              "script",
+                              "app",
+                              "image"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "type"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "timeZone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "description",
+                    "projectId",
+                    "scheduleCron",
+                    "timeZone",
+                    "enabled",
+                    "concurrencyPolicy",
+                    "runTimeoutSeconds",
+                    "lastRun",
+                    "recentRuns",
+                    "nextRunAt",
+                    "createdAt",
+                    "updatedAt",
+                    "steps"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Replace the Markdown notes kept on a job",
         "tags": [
           "jobs"
         ]
@@ -54350,6 +56954,13 @@
                       "type": "string"
                     },
                     "nextRunAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
                       "type": [
                         "string",
                         "null"
@@ -59015,6 +61626,13 @@
                           "null"
                         ]
                       },
+                      "notes": {
+                        "description": "Markdown notes people and agents keep about how it is set up and operated",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
                       "organizationId": {
                         "description": "Present on detail responses, absent on list responses",
                         "type": "string"
@@ -61578,6 +64196,13 @@
                           "null"
                         ]
                       },
+                      "notes": {
+                        "description": "Markdown notes people and agents keep about how it is set up and operated",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
                       "pgParameters": {
                         "additionalProperties": {
                           "type": "string"
@@ -61922,6 +64547,13 @@
                       "type": "string"
                     },
                     "namespace": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
                       "type": [
                         "string",
                         "null"
@@ -62799,6 +65431,13 @@
                       },
                       "namespace": {
                         "type": "string"
+                      },
+                      "notes": {
+                        "description": "Markdown notes people and agents keep about how it is set up and operated",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "outputDirectory": {
                         "type": [
@@ -64416,6 +67055,13 @@
                     },
                     "namespace": {
                       "type": "string"
+                    },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "outputDirectory": {
                       "type": [
@@ -66067,6 +68713,13 @@
                     },
                     "namespace": {
                       "type": "string"
+                    },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "outputDirectory": {
                       "type": [
@@ -68324,6 +70977,13 @@
                           "null"
                         ]
                       },
+                      "notes": {
+                        "description": "Markdown notes people and agents keep about how it is set up and operated",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
                       "organizationId": {
                         "description": "Present on detail responses, absent on list responses",
                         "type": "string"
@@ -68725,6 +71385,13 @@
                       "type": "string"
                     },
                     "nextRunAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "notes": {
+                      "description": "Markdown notes people and agents keep about how it is set up and operated",
                       "type": [
                         "string",
                         "null"
