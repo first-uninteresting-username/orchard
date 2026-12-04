@@ -63,6 +63,7 @@
 		StorageCard
 	} from '$lib/components/database';
 	import RenameModal from '$lib/components/RenameModal.svelte';
+	import { NotesSheet, saveNotes } from '$lib/components/notes';
 	import type {
 		DatabaseDetail,
 		Backup,
@@ -196,6 +197,7 @@
 	let loading = $state(true);
 	let deleting = $state(false);
 	let renameOpen = $state(false);
+	let notesOpen = $state(false);
 	let renaming = $state(false);
 	let error = $state<string | null>(null);
 	let showPassword = $state(false);
@@ -1443,6 +1445,13 @@
 		}
 	}
 
+	async function saveDatabaseNotes(notes: string | null) {
+		if (!database) return false;
+		const result = await saveNotes('databases', dbId, notes);
+		if (result.ok) database.notes = result.notes;
+		return result.ok;
+	}
+
 	async function renameDatabase(name: string) {
 		if (!database) return;
 		renaming = true;
@@ -1622,6 +1631,7 @@
 			{deleting}
 			onOpenDeleteModal={openDeleteModal}
 			onRename={() => (renameOpen = true)}
+			onNotes={() => (notesOpen = true)}
 			stopped={dbStopped}
 			stopping={stoppingDb}
 			starting={startingDb}
@@ -1996,6 +2006,12 @@
 			enabling={togglingPublic}
 		/>
 	</Modal>
+	<NotesSheet
+		bind:open={notesOpen}
+		name={database.name}
+		notes={database.notes}
+		onSave={saveDatabaseNotes}
+	/>
 	<RenameModal
 		bind:open={renameOpen}
 		title="Rename database"

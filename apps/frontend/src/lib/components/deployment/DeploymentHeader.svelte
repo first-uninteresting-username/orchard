@@ -7,6 +7,7 @@
 		Globe,
 		ImagePlus,
 		Loader2,
+		NotebookText,
 		Pencil,
 		Square,
 		Trash2
@@ -20,6 +21,7 @@
 	import type { StatusMeta } from '$lib/components/ui';
 	import type { DotStep } from '$lib/components/ui/StatusDot.svelte';
 	import { statusMeta } from '$lib/components/ui/status';
+	import { NotesFact } from '$lib/components/notes';
 	import { headerVerdict } from './verdict';
 	import { releaseLink } from './observe/permalink';
 	import { page } from '$app/stores';
@@ -46,6 +48,7 @@
 		onStart,
 		onRename,
 		onChangePicture,
+		onNotes,
 		uploadingPicture = false,
 		onShowDeleteModal,
 		onTriggerActionAnim,
@@ -78,6 +81,7 @@
 		onStart: () => void;
 		onRename?: () => void;
 		onChangePicture?: () => void;
+		onNotes?: () => void;
 		uploadingPicture?: boolean;
 		onShowDeleteModal: () => void;
 		onTriggerActionAnim: (id: string) => void;
@@ -221,6 +225,11 @@
 			{#if onRename}
 				<MenuItem icon={Pencil} onclick={onRename}>Rename</MenuItem>
 			{/if}
+			{#if onNotes}
+				<MenuItem icon={NotebookText} onclick={onNotes}>
+					{deployment.notes ? 'Notes' : 'Add notes'}
+				</MenuItem>
+			{/if}
 			{#if onChangePicture}
 				<MenuItem icon={ImagePlus} disabled={uploadingPicture} onclick={onChangePicture}>
 					{uploadingPicture
@@ -294,6 +303,9 @@
 			</Tooltip>
 		{/if}
 		{#if when}<span class="dh-when">{when}</span>{/if}
+		{#if deployment.notes && onNotes}
+			<NotesFact onclick={onNotes} />
+		{/if}
 		{#if _buildFailed && (deployment.buildLogs || deployment.buildError)}
 			<Button variant="ghost" size="sm" onclick={onViewBuildLogs}>View deployment logs</Button>
 		{/if}

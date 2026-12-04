@@ -1,5 +1,14 @@
 <script lang="ts">
-	import { Ellipsis, Pencil, Play, Plug, RefreshCw, Square, Trash2 } from 'lucide-svelte';
+	import {
+		Ellipsis,
+		NotebookText,
+		Pencil,
+		Play,
+		Plug,
+		RefreshCw,
+		Square,
+		Trash2
+	} from 'lucide-svelte';
 	import {
 		Button,
 		Menu,
@@ -9,6 +18,7 @@
 		resourceStatus
 	} from '$lib/components/ui';
 	import ResourceHeader from '$lib/components/patterns/ResourceHeader.svelte';
+	import { NotesFact } from '$lib/components/notes';
 	import type { DatabaseDetail } from './types';
 
 	let {
@@ -20,6 +30,7 @@
 		restarting = false,
 		onOpenDeleteModal,
 		onRename,
+		onNotes = undefined,
 		onStop,
 		onStart,
 		onRestart,
@@ -34,6 +45,7 @@
 		restarting?: boolean;
 		onOpenDeleteModal: () => void;
 		onRename?: () => void;
+		onNotes?: () => void;
 		onStop?: () => void;
 		onStart?: () => void;
 		onRestart?: () => void;
@@ -85,6 +97,11 @@
 			{#if onRename}
 				<MenuItem icon={Pencil} onclick={onRename}>Rename</MenuItem>
 			{/if}
+			{#if onNotes}
+				<MenuItem icon={NotebookText} onclick={onNotes}>
+					{database.notes ? 'Notes' : 'Add notes'}
+				</MenuItem>
+			{/if}
 			<MenuSeparator />
 			<MenuItem icon={Trash2} danger disabled={deleting} onclick={onOpenDeleteModal}>
 				Delete database
@@ -93,5 +110,6 @@
 	{/snippet}
 	{#snippet facts()}
 		{#each factList as fact (fact)}<span>{fact}</span>{/each}
+		{#if database.notes && onNotes}<NotesFact onclick={onNotes} />{/if}
 	{/snippet}
 </ResourceHeader>

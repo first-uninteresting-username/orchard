@@ -84,6 +84,7 @@
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import Checkbox from '$lib/components/ui/Checkbox.svelte';
 	import RenameModal from '$lib/components/RenameModal.svelte';
+	import { NotesSheet, saveNotes } from '$lib/components/notes';
 	import { anomalyFeed } from '$lib/components/anomalies/anomaly-feed.svelte';
 	import ResourcePicker from '$lib/components/ResourcePicker.svelte';
 	import { formatCpu as fmtCpuPreset, formatMemory as fmtMemoryPreset } from '$lib/presets';
@@ -604,6 +605,7 @@
 	let showStopModal = $state(false);
 	let rebuilding = $state(false);
 	let renameOpen = $state(false);
+	let notesOpen = $state(false);
 	let renamingApp = $state(false);
 	let appPictureOpen = $state(false);
 	let appPictureValue = $state<string | null>(null);
@@ -2237,6 +2239,13 @@
 		}
 	}
 
+	async function saveAppNotes(notes: string | null) {
+		if (!deployment) return false;
+		const result = await saveNotes('deployments', deploymentId, notes);
+		if (result.ok) deployment.notes = result.notes;
+		return result.ok;
+	}
+
 	function openAppPicture() {
 		appPictureValue = deployment?.icon ?? null;
 		appPictureOpen = true;
@@ -3131,6 +3140,7 @@
 				onStart={() => lifecycleAction('start')}
 				onRename={() => (renameOpen = true)}
 				onChangePicture={openAppPicture}
+				onNotes={() => (notesOpen = true)}
 				uploadingPicture={uploadingAppPicture}
 				onShowDeleteModal={() => (showDeleteModal = true)}
 				onTriggerActionAnim={triggerActionAnim}
@@ -3510,6 +3520,12 @@
 />
 
 {#if deployment}
+	<NotesSheet
+		bind:open={notesOpen}
+		name={deployment.displayName || deployment.name}
+		notes={deployment.notes}
+		onSave={saveAppNotes}
+	/>
 	<RenameModal
 		bind:open={renameOpen}
 		title="Rename app"

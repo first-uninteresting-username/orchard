@@ -92,6 +92,7 @@ export interface MockDeployment {
 	name: string;
 	displayName: string | null;
 	icon?: string | null;
+	notes?: string | null;
 	status: string;
 	buildStatus: 'none' | 'pending' | 'building' | 'succeeded' | 'failed' | 'canceled';
 	buildStep: BuildStep | null;
@@ -180,6 +181,7 @@ export interface MockDatabase {
 	projectId: string;
 	environmentId: string;
 	name: string;
+	notes?: string | null;
 	dbName: string;
 	engine: 'postgres' | 'redis';
 	version: string;
@@ -232,6 +234,7 @@ export interface MockJob {
 	projectId: string;
 	name: string;
 	description: string | null;
+	notes?: string | null;
 	scheduleCron: string | null;
 	timeZone: string | null;
 	enabled: boolean;

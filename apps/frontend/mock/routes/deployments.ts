@@ -3,7 +3,7 @@ import { BUCKET_MS, since, structured, tail } from '../logs.ts';
 import type { MockContext } from '../plugin.ts';
 import { STREAMING, notFound, reply, type Router } from '../router.ts';
 import { openStream, writeMessage } from '../events.ts';
-import { creator, deploymentSummary, ingress } from '../serialize.ts';
+import { creator, deploymentSummary, ingress, notesValue } from '../serialize.ts';
 import { BUILD_FAILURES, SAMPLE_BUILD_LOG, type BuildFailureKind, type Store } from '../store.ts';
 import type { MockDeployment } from '../types.ts';
 import {
@@ -377,6 +377,7 @@ export function deploymentDetail(store: Store, d: MockDeployment) {
 	const svc = service(store, d);
 	return {
 		...deploymentSummary(store, d),
+		notes: d.notes ?? null,
 		projectId: d.projectId,
 		environmentId: d.environmentId,
 		namespace: namespaceOf(store, d),
@@ -1619,6 +1620,14 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 		withDep((d) => {
 			store.removeDeployment(d.id);
 			return { ok: true };
+		})
+	);
+	r.patch(
+		'/deployments/:id/notes',
+		withDep((d, { body }) => {
+			d.notes = notesValue(body?.notes);
+			changed(d);
+			return deploymentDetail(store, d);
 		})
 	);
 	r.patch(

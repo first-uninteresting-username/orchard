@@ -12,7 +12,8 @@
 		History,
 		SlidersHorizontal,
 		Trash2,
-		CalendarClock
+		CalendarClock,
+		NotebookText
 	} from 'lucide-svelte';
 	import {
 		apiFetch,
@@ -25,6 +26,7 @@
 	import { jobQueryOptions, jobRunsQueryOptions } from '$lib/queries/jobs';
 	import { Button, TabBar, Skeleton, Alert, EmptyState } from '$lib/components/ui';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
+	import { NotesSheet, saveNotes } from '$lib/components/notes';
 	import {
 		JobForm,
 		JobStatusBadge,
@@ -194,6 +196,18 @@
 		}
 	}
 
+	let notesOpen = $state(false);
+
+	async function saveJobNotes(notes: string | null) {
+		const result = await saveNotes('jobs', jobId, notes);
+		if (result.ok) {
+			queryClient.setQueryData<Job>(['job', jobId], (old) =>
+				old ? { ...old, notes: result.notes } : old
+			);
+		}
+		return result.ok;
+	}
+
 	function invalidateJob() {
 		queryClient.invalidateQueries({ queryKey: ['job', jobId] });
 		queryClient.invalidateQueries({ queryKey: ['job-runs', jobId] });
@@ -338,6 +352,10 @@
 				</p>
 			</div>
 			<div class="job-page-header-actions">
+				<Button variant="ghost" onclick={() => (notesOpen = true)}>
+					<NotebookText size={14} />
+					{job.notes ? 'Notes' : 'Add notes'}
+				</Button>
 				{#if job.scheduleCron}
 					<Button variant="secondary" onclick={togglePause}>
 						{#if job.enabled}<Pause size={14} />Pause{:else}<Play size={14} />Resume{/if}
@@ -508,6 +526,10 @@
 		{/if}
 	{/if}
 </div>
+
+{#if job}
+	<NotesSheet bind:open={notesOpen} name={job.name} notes={job.notes} onSave={saveJobNotes} />
+{/if}
 
 <ConfirmModal
 	bind:open={deleteModalOpen}

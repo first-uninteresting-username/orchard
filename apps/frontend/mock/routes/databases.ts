@@ -1,7 +1,7 @@
 import { freshId, sha, slugify } from '../ids.ts';
 import type { MockContext } from '../plugin.ts';
 import { notFound, reply, type Router } from '../router.ts';
-import { creator, databaseSummary } from '../serialize.ts';
+import { creator, databaseSummary, notesValue } from '../serialize.ts';
 import type { Store } from '../store.ts';
 import type { MockDatabase } from '../types.ts';
 import { recoveryFields, trashDatabase } from './recovery.ts';
@@ -134,6 +134,7 @@ export function databaseDetail(store: Store, db: MockDatabase, fast = false) {
 	const u = store.user(db.creatorId);
 	return {
 		...databaseSummary(store, db),
+		notes: db.notes ?? null,
 		dbUser: db.username,
 		dbPassword: null,
 		passwordSet: true,
@@ -511,6 +512,13 @@ export function databaseRoutes(r: Router, { store }: MockContext) {
 		db.instances = Math.max(1, Math.min(5, Number(body?.replicas ?? db.instances)));
 		changed(db);
 		return { ok: true };
+	});
+	r.patch('/databases/:id/notes', ({ params, body }) => {
+		const db = find(params.id);
+		if (!db) return notFound('Database not found');
+		db.notes = notesValue(body?.notes);
+		changed(db);
+		return { id: db.id, name: db.name, notes: db.notes };
 	});
 	r.patch('/databases/:id/name', ({ params, body }) => {
 		const db = find(params.id);

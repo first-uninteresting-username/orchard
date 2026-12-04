@@ -1,6 +1,7 @@
 import { freshId } from '../ids.ts';
 import type { MockContext } from '../plugin.ts';
 import { notFound, reply, type Router } from '../router.ts';
+import { notesValue } from '../serialize.ts';
 import type { Store } from '../store.ts';
 import type { MockJob, MockJobRun, MockJobStep } from '../types.ts';
 
@@ -47,6 +48,7 @@ export function jobRow(store: Store, j: MockJob, withSteps = false) {
 		id: j.id,
 		name: j.name,
 		description: j.description,
+		notes: j.notes ?? null,
 		projectId: j.projectId,
 		projectName: p.name,
 		projectSlug: p.slug,
@@ -146,6 +148,13 @@ export function jobRoutes(r: Router, { store }: MockContext) {
 		] as const) {
 			if (body?.[key] !== undefined) (j as any)[key] = body[key];
 		}
+		changed(j);
+		return jobRow(store, j, true);
+	});
+	r.patch('/jobs/:id/notes', ({ params, body }) => {
+		const j = store.job(params.id);
+		if (!j) return notFound();
+		j.notes = notesValue(body?.notes);
 		changed(j);
 		return jobRow(store, j, true);
 	});

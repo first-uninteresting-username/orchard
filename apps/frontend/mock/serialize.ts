@@ -282,3 +282,7 @@ export function access(store: Store, p: MockProject) {
 		canTransferOwnership: isAdmin || isOwner
 	};
 }
+
+export function notesValue(value: unknown): string | null {
+	return typeof value === 'string' && value.trim() ? value.trimEnd() : null;
+}

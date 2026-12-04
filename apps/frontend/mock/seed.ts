@@ -137,6 +137,7 @@ function environments(p: MockProject, orgSlug: string): MockEnvironment[] {
 
 interface DeploymentSpec {
 	name: string;
+	notes?: string;
 	host?: string | null;
 	repo?: string | null;
 	branch?: string;
@@ -170,6 +171,7 @@ export function deployment(p: MockProject, creator: MockUser, s: DeploymentSpec)
 		environmentId: uid(`env:${p.id}:production`),
 		name: s.name,
 		displayName: null,
+		notes: s.notes ?? null,
 		status: s.status ?? 'running',
 		buildStatus: s.buildStatus ?? 'succeeded',
 		buildStep: s.buildStep ?? (building ? 'building' : 'complete'),
@@ -367,6 +369,8 @@ export function seed(): MockState {
 	const deployments: MockDeployment[] = [
 		deployment(hackclubSite, kai, {
 			name: 'web',
+			notes:
+				'## How this runs\n\n- Next.js app, built from `hackclub/hackclub-site` on every push to `main`.\n- Two replicas so a deploy never drops traffic.\n\n## Before you change it\n\n1. The `api` app reads `SITE_URL` from here, keep them in step.\n2. Images come from the CDN, not this app.\n\nRunbook: [Hack Club docs](https://hackclub.com)',
 			host: 'hackclub-site.orchard.my',
 			framework: 'next',
 			cpu: 1000,
