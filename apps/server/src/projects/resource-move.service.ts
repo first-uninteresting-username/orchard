@@ -520,6 +520,14 @@ export class ResourceMoveService {
       });
     }
 
+    if (deployment.tailscaleExposed) {
+      warnings.push({
+        code: 'tailnet_address',
+        title: 'Tailnet address changes',
+        detail: `The app's name on your tailnet becomes ${proposedName}-${destEnv.namespace}.`
+      });
+    }
+
     const siblingIds = opts?.movingDeploymentIds ?? new Set([deployment.id]);
     const outboundRows: {
       bindingName: string;
@@ -1109,6 +1117,9 @@ export class ResourceMoveService {
           namespace: destNs,
           name: proposedName,
           templateInstanceId: null,
+          tailscaleExposed: false,
+          tailscaleHostname: null,
+          tailscaleExposedBy: null,
           envObservedHash: null,
           envConflicts: Prisma.DbNull
         }
@@ -1146,6 +1157,10 @@ export class ResourceMoveService {
         this.withRetries(run).catch((e) =>
           this.logger.error(`after moving ${srcNs}/${oldName}: ${what} failed: ${e?.message ?? e}`)
         );
+
+      await attempt('showing the new pods', () =>
+        this.showMovedApp(destNs, proposedName, deployment.id, destProject.id)
+      );
 
       for (const name of new Set(deployment.ingresses.map((i) => i.name))) {
         await attempt(`deleting ingress ${srcNs}/${name}`, () =>
@@ -1205,7 +1220,7 @@ export class ResourceMoveService {
         }
       }
 
-      if (deployment.tailscaleExposed) {
+      if (deployment.tailscaleExposed && deployment.image) {
         await attempt('removing the old tailnet address', () =>
           this.tailscale.cleanupDeployment({
             id: deployment.id,
@@ -1291,6 +1306,47 @@ export class ResourceMoveService {
     };
 
     return { start, waitReady, route, commit, finish, rollback, copiedRegistryCredentials };
+  }
+
+  private async showMovedApp(
+    namespace: string,
+    name: string,
+    deploymentId: string,
+    projectId: string
+  ): Promise<void> {
+    if (!this.moduleRef) return;
+    const objects = await this.prisma.k8sObject.findMany({
+      where: {
+        namespace,
+        deploymentId: null,
+        OR: [
+          { kind: 'Deployment', name },
+          {
+            kind: { in: ['Pod', 'ReplicaSet'] },
+            manifest: {
+              path: ['metadata', 'labels', 'app.kubernetes.io/name'],
+              equals: name
+            }
+          }
+        ]
+      },
+      select: { uid: true, kind: true, manifest: true }
+    });
+    if (objects.length === 0) return;
+    const { WorkloadConsumer } = await import('../engine/consumers/workload.consumer.js');
+    const { PodConsumer } = await import('../engine/consumers/pod.consumer.js');
+    const workloads = this.moduleRef.get(WorkloadConsumer, { strict: false });
+    const pods = this.moduleRef.get(PodConsumer, { strict: false });
+    workloads.forget(namespace, name);
+    pods.forget(namespace, name);
+    for (const { kind, manifest } of objects) {
+      if (kind === 'Deployment') await workloads.onEvent('update', manifest as any);
+      if (kind === 'Pod') await pods.onEvent('update', manifest as any);
+    }
+    await this.prisma.k8sObject.updateMany({
+      where: { uid: { in: objects.map((object) => object.uid) } },
+      data: { deploymentId, projectId }
+    });
   }
 
   private async runMoves(

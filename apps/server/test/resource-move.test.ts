@@ -21,6 +21,7 @@ function makeCrypto() {
 
 function makeMoveHarness(overrides: Record<string, any> = {}) {
   const callLog: string[] = [];
+  const updates: any[] = [];
   const srcProject = {
     id: 'proj-src',
     name: 'Source App',
@@ -193,6 +194,7 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
           : (overrides.orgDeployments ?? []),
       update: async (args: any) => {
         callLog.push(`prisma.deployment.update:${args.data.namespace}`);
+        updates.push(args.data);
         return args.data;
       }
     },
@@ -301,7 +303,14 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
     pod: { deleteMany: async () => ({ count: 0 }) },
     k8sWorkload: { deleteMany: async () => ({ count: 0 }) },
     deploymentCrashState: { deleteMany: async () => ({ count: 0 }) },
-    k8sObject: { deleteMany: async () => ({ count: 0 }) },
+    k8sObject: {
+      deleteMany: async () => ({ count: 0 }),
+      findMany: async () => overrides.mirrored ?? [],
+      updateMany: async (args: any) => {
+        callLog.push(`prisma.k8sObject.updateMany:${args.data.deploymentId}`);
+        return { count: 1 };
+      }
+    },
     $transaction: async (fn: any) => {
       callLog.push('prisma.$transaction.start');
       if (overrides.orgChangedMidMove) destProject.organizationId = 'org-2';
@@ -435,7 +444,9 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
 
   const tailscale: any = {
     cleanupDeployment: async () => {},
-    exposeDeployment: async () => {}
+    exposeDeployment: async (id: string) => {
+      callLog.push(`tailscale.expose:${id}`);
+    }
   };
 
   const audit: any = { log: async (e: any) => audits.push(e) };
@@ -532,6 +543,7 @@ function makeMoveHarness(overrides: Record<string, any> = {}) {
   if (overrides.answerAfterMs !== undefined) (svc as any).answerAfterMs = overrides.answerAfterMs;
 
   return {
+    updates,
     audits,
     routes,
     aliasCalls,
@@ -1287,6 +1299,36 @@ describe('ResourceMoveService — a move that fails leaves the app where it was'
     await h.svc.moveDeployment('dep-1', to, 'clerk-1');
     assert.equal(h.createdDeployments[0].replicas, 0);
     assert.ok(!h.callLog.some((c) => c.startsWith('k8sWorkload.waitForRollout')));
+  });
+
+  it('gives a moved app its tailnet address back', async () => {
+    const h = makeMoveHarness({ deployment: { tailscaleExposed: true } });
+    const preview = await h.svc.previewDeploymentMove('dep-1', to, 'clerk-1');
+    assert.ok(preview.warnings.some((w) => w.code === 'tailnet_address'));
+    await h.svc.moveDeployment('dep-1', to, 'clerk-1');
+    assert.equal(h.updates[0].tailscaleExposed, false);
+    assert.ok(h.callLog.includes('tailscale.expose:dep-1'));
+  });
+
+  it('shows the pods that started before the switch', async () => {
+    const seen: string[] = [];
+    const consumer = {
+      forget: () => {},
+      onEvent: async (_type: string, object: any) => {
+        seen.push(object.name);
+      }
+    };
+    const h = makeMoveHarness({
+      moduleRef: { get: () => consumer },
+      mirrored: [
+        { uid: 'u1', kind: 'Deployment', manifest: { name: 'the-app' } },
+        { uid: 'u2', kind: 'Pod', manifest: { name: 'the-pod' } },
+        { uid: 'u3', kind: 'ReplicaSet', manifest: { name: 'the-set' } }
+      ]
+    });
+    await h.svc.moveDeployment('dep-1', to, 'clerk-1');
+    assert.deepEqual(seen, ['the-app', 'the-pod']);
+    assert.ok(h.callLog.includes('prisma.k8sObject.updateMany:dep-1'));
   });
 
   it('routes traffic only after the new copy is ready', async () => {
