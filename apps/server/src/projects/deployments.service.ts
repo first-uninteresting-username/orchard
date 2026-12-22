@@ -2524,8 +2524,12 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       include: { project: { include: { organization: true } } }
     });
     if (!deployment) throw new NotFoundException(`Deployment ${deploymentId} not found`);
-    this.assertNotComposeManaged(deployment, 'Stop');
-    await this.authz.requireProjectEdit(deployment.project.id, user.id, 'stop deployments');
+    await this.authz.requireProjectPermission(
+      deployment.project.id,
+      user.id,
+      'project.app.stop',
+      'stop deployments'
+    );
 
     if (this.applyPipelineEnabled()) {
       await this.prisma.deployment.update({
@@ -2588,7 +2592,6 @@ export class DeploymentsService implements OnModuleInit, OnModuleDestroy {
       include: { project: { include: { organization: true } } }
     });
     if (!deployment) throw new NotFoundException(`Deployment ${deploymentId} not found`);
-    this.assertNotComposeManaged(deployment, 'Start');
     await this.authz.requireProjectEdit(deployment.project.id, user.id, 'start deployments');
 
     const replicas = Math.max(1, deployment.replicas);

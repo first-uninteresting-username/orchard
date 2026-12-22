@@ -125,7 +125,7 @@ export class KubernetesController {
   private async resolveNamespace(
     namespace: string | undefined,
     req: any,
-    mode: 'view' | 'edit',
+    mode: 'view' | 'logs' | 'edit',
     action = 'access this namespace'
   ) {
     if (!namespace) throw new BadRequestException('namespace query parameter is required');
@@ -139,7 +139,15 @@ export class KubernetesController {
         if (!scope) throw new NotFoundException(NAMESPACE_NOT_FOUND);
         return { projectId, organizationId, userId, canEdit: true };
       }
-      const access = await this.authz.requireProjectView(projectId, userId);
+      const access =
+        mode === 'logs'
+          ? await this.authz.requireProjectPermission(
+              projectId,
+              userId,
+              'project.logs.read',
+              action
+            )
+          : await this.authz.requireProjectView(projectId, userId);
       if (!scope) throw new NotFoundException(NAMESPACE_NOT_FOUND);
       return { projectId, organizationId, userId, canEdit: access.canEdit };
     } catch (error) {
@@ -267,7 +275,7 @@ export class KubernetesController {
     @Query('sinceSeconds') sinceSeconds?: string,
     @Query('sinceTime') sinceTime?: string
   ) {
-    await this.resolveNamespace(namespace, req, 'edit', 'stream pod logs');
+    await this.resolveNamespace(namespace, req, 'logs', 'stream pod logs');
     if (sinceSeconds && sinceTime) {
       throw new BadRequestException('sinceSeconds and sinceTime are mutually exclusive');
     }

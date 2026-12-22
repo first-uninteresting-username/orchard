@@ -108,8 +108,13 @@ the rules that are easy to break. Paths are under `apps/server/src`.
   `auth/decorators.ts`. Without `@RequireScope`, API tokens need `read` for GET and `deploy` for
   anything else, so a GET must never change state. Authorize in the service with
   `AuthorizationService` (`requireProjectView`, `requireProjectEdit`, `requireOrgMember`,
-  `requireOrgAdmin`) before validating input, and answer 404, not 403, when the caller has no access,
+  `requireOrgAdmin`, or `requireProjectPermission` and `requireOrgPermission` for a permission from
+  `auth/permissions.ts`) before validating input, and answer 404, not 403, when the caller has no access,
   so ids from other tenants look like unknown ids. SSE routes check access with `@SsePreflight`.
+- **Never compare role names.** What a role can do lives only in `auth/permissions.ts`. To let a role
+  do something new, add a permission there and check it. `authorization-contract.test.ts` fails when
+  any role gains or loses access; update its snapshot only when that was the point. Write an org role
+  with `orgRoleWrite`, so extra roles never outlive the role they were added to.
 - **Stable graft doors never change shape.** Add `name@N+1` beside the old door instead, and keep a
   removed door until its `removeIn` release. Grafts import `@orchardlabs/graft-sdk/server`, never
   `apps/server/src`.

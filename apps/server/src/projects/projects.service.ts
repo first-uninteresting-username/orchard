@@ -32,6 +32,11 @@ import { SecretCryptoService } from '../crypto/secret-crypto.service';
 import { MembershipCacheService } from '../auth/membership-cache.service';
 import { SessionsService } from '../auth/sessions.service';
 import { AuthorizationService } from '../auth/authorization.service';
+import {
+  effectiveExtraRoles,
+  everyProjectPermissions,
+  projectRolePermissions
+} from '../auth/permissions';
 import { AuditService } from '../audit/audit.service';
 import { ProjectAccessService } from './project-access.service';
 import { EnvironmentsService } from './environments.service';
@@ -997,6 +1002,7 @@ export class ProjectsService {
         canEdit: access.canEdit,
         canManageMembers: access.canManageMembers,
         canDelete: access.canDelete,
+        permissions: [...access.permissions],
         canTransferOwnership: this.authz.canTransferProjectOwnership(
           access,
           project.ownerId,
@@ -2234,6 +2240,7 @@ export class ProjectsService {
         canEdit: access.canEdit,
         canManageMembers: access.canManageMembers,
         canDelete: access.canDelete,
+        permissions: [...access.permissions],
         canTransferOwnership: this.authz.canTransferProjectOwnership(
           access,
           project.ownerId,
@@ -2293,10 +2300,13 @@ export class ProjectsService {
     // so 2N round-trips for N projects. Superadmin still short-circuits to
     // canEdit=true.
     const isSuperAdmin = await this.authz.isUnrestrictedSuperAdmin(userId);
-    const orgRoleByOrgId = new Map<string, string>();
+    const editsEveryProject = new Set<string>();
     if (!isSuperAdmin) {
       const memberships = await this.membershipCache.getMemberships(userId);
-      for (const m of memberships) orgRoleByOrgId.set(m.organizationId, m.role);
+      for (const m of memberships) {
+        const granted = everyProjectPermissions(m.role, effectiveExtraRoles(m.role, m.extraRoles));
+        if (granted.has('project.edit')) editsEveryProject.add(m.organizationId);
+      }
     }
 
     const projectIds = projects.map((p) => p.id);
@@ -2311,18 +2321,11 @@ export class ProjectsService {
     }
 
     return projects.map((p) => {
-      let canEdit: boolean;
-      if (isSuperAdmin) {
-        canEdit = true;
-      } else {
-        const orgRole = orgRoleByOrgId.get(p.organization.id);
-        if (orgRole === 'owner' || orgRole === 'admin') {
-          canEdit = true;
-        } else {
-          const projRole = projectMembersByProjectId.get(p.id);
-          canEdit = projRole === 'admin' || projRole === 'member';
-        }
-      }
+      const projectRole = projectMembersByProjectId.get(p.id);
+      const canEdit =
+        isSuperAdmin ||
+        editsEveryProject.has(p.organization.id) ||
+        (projectRole !== undefined && projectRolePermissions(projectRole).includes('project.edit'));
       if (opts.members === false) return { ...p, icon: p.icon ?? null, canEdit };
       const members = canEdit ? p.members : this.scrubMembersForViewer(p.members as any);
       return { ...p, members, icon: p.icon ?? null, canEdit };

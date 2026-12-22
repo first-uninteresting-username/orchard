@@ -20,6 +20,8 @@ function makeWorld() {
     organizationMember: [],
     idpGroupRule: [],
     idpProjectRule: [],
+    idpExtraRoleRule: [],
+    organizationMemberExtraRole: [],
     projectMember: [],
     idpAutoCreateRule: [],
     federatedIdentity: [],
@@ -68,6 +70,8 @@ function makeWorld() {
     })),
     idpGroupRule: col('idpGroupRule', () => ({ id: randomUUID() })),
     idpProjectRule: col('idpProjectRule', () => ({ id: randomUUID() })),
+    idpExtraRoleRule: col('idpExtraRoleRule'),
+    organizationMemberExtraRole: col('organizationMemberExtraRole'),
     projectMember: col('projectMember', () => ({ id: randomUUID() })),
     idpAutoCreateRule: col('idpAutoCreateRule', () => ({ id: randomUUID(), organizationId: null })),
     federatedIdentity: col('federatedIdentity', () => ({

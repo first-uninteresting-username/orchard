@@ -178,7 +178,7 @@ export class SecurityService {
     provider: ImageScannerChoice,
     source: ImageSource,
     ref: HarborImageRef | null,
-    canEdit: boolean
+    canScan: boolean
   ): Promise<DeploymentSecurity> {
     const history = dep.image
       ? await this.prisma.imageHistory.findFirst({
@@ -194,7 +194,7 @@ export class SecurityService {
       : null;
     const s = scan.summary;
     const canRescan =
-      canEdit &&
+      canScan &&
       this.scannable(provider, dep, source, ref) &&
       s.state !== 'scanning' &&
       s.state !== 'error' &&
@@ -227,14 +227,14 @@ export class SecurityService {
     };
   }
 
-  async report(deploymentId: string, canEdit: boolean): Promise<DeploymentSecurity> {
+  async report(deploymentId: string, canScan: boolean): Promise<DeploymentSecurity> {
     const dep = await this.loadDeployment(deploymentId);
     if (!dep) throw new NotFoundException(`Deployment ${deploymentId} not found`);
     const provider = await this.provider();
     const ref = await this.refFor(dep);
     const source = this.sourceOf(dep, ref);
     const scan = await this.scanFor(provider, dep, source, ref);
-    return this.build(dep, scan, provider, source, ref, canEdit);
+    return this.build(dep, scan, provider, source, ref, canScan);
   }
 
   async rescan(deploymentId: string, userId: string | null): Promise<DeploymentSecurity> {

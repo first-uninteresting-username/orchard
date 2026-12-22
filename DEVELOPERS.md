@@ -252,7 +252,7 @@ Rule for this document: where something is still unfixed it is described as hard
 
 **Mechanism now.**
 
-- Role resolution: `AuthorizationService.resolveProjectAccess` (org owner/admin see all projects; project admin / member / viewer; unknown role names degrade to read-only).
+- Role resolution: `AuthorizationService.resolveProjectAccess` (org owner/admin see all projects; project admin / member / viewer; unknown role names degrade to read-only). `apps/server/src/auth/permissions.ts` is the only place that says what a role can do. Extra roles such as `security_manager` add permissions on top of the org role `member`; an unknown extra role grants nothing, and grafts never see them (`AuthorizationService.baseRolesOnly`).
 - Project-scoped tokens: `tokenProjectIds` makes any other project resolve to `null`; `getOrgAccess` strips `isAdmin` for them; `requireOrgCanCreateProjects` and `requireOrgOwner` refuse them.
 - Route denylists in `superadmin.guard.ts`: `deniedToApiToken`, `deniedToProjectToken`, `deniedToOrgScopedSession`, `deniedToOrgSsoSession`, `MCP_GATEWAY_DENY`.
 - Token lineage: minted tokens record their parent in `ApiToken.parentTokenId` (cascade delete), so revoking a parent revokes its children; depth is capped (`apps/server/src/auth/api-tokens.service.ts`). Exec session tokens and MCP OAuth tokens are bound to the grant that created them (`apps/server/src/kubernetes/exec-session-engine.ts`, `mcp-oauth.service.ts`).
@@ -267,7 +267,7 @@ Rule for this document: where something is still unfixed it is described as hard
 
 **Residual risk.** A role x token scope x MCP grant x route matrix is not tested. Greenhouse sandbox terminals are a separate surface (see `docs/ai-sandbox.md`).
 
-**Test.** `api-token-lineage.test.ts`, `exec-token-expiry.test.ts`, `mcp-gateway-scope.test.ts`, `mcp-token-type.test.ts`, `project-member-role.test.ts`, `namespace-scope.test.ts`, `security-hardening.test.ts`, `pod-exec-policy.test.ts`, `org-scoped-personal-credentials.test.ts`. Role x token scope x MCP grant replay: `apps/server/test/isolation/` (`docs/isolation-testing.md`).
+**Test.** `authorization-contract.test.ts` (every role, project role and credential against a snapshot), `security-manager.test.ts`, `extra-roles.test.ts`, `api-token-lineage.test.ts`, `exec-token-expiry.test.ts`, `mcp-gateway-scope.test.ts`, `mcp-token-type.test.ts`, `project-member-role.test.ts`, `namespace-scope.test.ts`, `security-hardening.test.ts`, `pod-exec-policy.test.ts`, `org-scoped-personal-credentials.test.ts`. Role x token scope x MCP grant replay: `apps/server/test/isolation/` (`docs/isolation-testing.md`).
 
 ### I3. Tenant network (workload to workload, workload to platform, workload to node and metadata)
 

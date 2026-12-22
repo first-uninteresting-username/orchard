@@ -1436,7 +1436,8 @@ export class DeploymentsController {
       lastName: req.user.lastName,
       imageUrl: req.user.imageUrl
     });
-    return this.deployments.getDeployment(id, access.canEdit, user.id);
+    const deployment = await this.deployments.getDeployment(id, access.canEdit, user.id);
+    return { ...deployment, permissions: [...access.permissions] };
   }
 
   @Get(':id/logs')
@@ -1531,7 +1532,7 @@ export class DeploymentsController {
       lastName: req.user.lastName,
       imageUrl: req.user.imageUrl
     });
-    if (!access.canEdit) {
+    if (!access.permissions.has('project.logs.read')) {
       throw new ForbiddenException('Logs need edit access to the project');
     }
     const entry = await this.logCapture.getLogs(id, entryId);
@@ -2307,7 +2308,7 @@ export class DatabasesController {
       lastName: req.user.lastName,
       imageUrl: req.user.imageUrl
     });
-    if (!access.canEdit) {
+    if (!access.permissions.has('project.logs.read')) {
       throw new ForbiddenException('Logs need edit access to the project');
     }
     const entry = await this.logCapture.getLogs(id, entryId, 'database');

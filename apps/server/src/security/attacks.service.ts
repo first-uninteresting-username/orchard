@@ -80,7 +80,7 @@ export class AttacksService {
 
   async report(
     deploymentId: string,
-    opts: { start: number; end: number; canEdit: boolean }
+    opts: { start: number; end: number; showSources: boolean }
   ): Promise<AttacksResponse> {
     const d = await this.target(deploymentId);
     if (!(await this.requests.recorded(deploymentId))) return unrecordedReport();
@@ -110,7 +110,7 @@ export class AttacksService {
       recorded: true,
       ...(await this.withFloods(logs, detected, flooding, scope, bucketMs))
     };
-    return opts.canEdit ? report : maskReport(report);
+    return opts.showSources ? report : maskReport(report);
   }
 
   private async withFloods(

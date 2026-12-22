@@ -51,6 +51,7 @@ model User {
   projectInvitations         ProjectInvitation[]           @relation("ProjectInvitedBy")
   receivedProjectInvitations ProjectInvitation[]           @relation("ProjectInvitedUser")
   addedProjectMembers        ProjectMember[]               @relation("ProjectMemberAdder")
+  addedExtraRoles            OrganizationMemberExtraRole[] @relation("OrganizationMemberExtraRoleAdder")
   sentProjectTransfers       ProjectTransferRequest[]      @relation("ProjectTransferFrom")
   receivedProjectTransfers   ProjectTransferRequest[]      @relation("ProjectTransferTo")
   createdDeployments         Deployment[]                  @relation("DeploymentCreator")
@@ -338,6 +339,7 @@ model Organization {
   accountLinks         AccountLink[]
   sessionGrants        SessionOrgGrant[]
   idpProjectRules      IdpProjectRule[]
+  idpExtraRoleRules    IdpExtraRoleRule[]
   idpGroupRules        IdpGroupRule[]
   idpAutoCreateRule    IdpAutoCreateRule?
   domains              OrgDomain[]
@@ -430,9 +432,10 @@ model OrganizationMember {
   disabledReason String?       @map("disabled_reason") @db.VarChar(255)
   source         MemberSource?
 
-  organization      Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  managedByProvider IdentityProvider? @relation(fields: [managedByProviderId], references: [id], onDelete: SetNull)
+  organization      Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user              User                          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  managedByProvider IdentityProvider?             @relation(fields: [managedByProviderId], references: [id], onDelete: SetNull)
+  extraRoles        OrganizationMemberExtraRole[]
 
   @@unique([organizationId, userId])
   @@index([managedByProviderId], map: "idx_organization_members_managed_by")
@@ -440,6 +443,24 @@ model OrganizationMember {
   @@index([userId], map: "idx_organization_members_user")
   @@index([organizationId, scimExternalId], map: "idx_organization_members_scim_external")
   @@map("organization_members")
+}
+
+model OrganizationMemberExtraRole {
+  id       String   @id @default(uuid()) @db.Uuid
+  memberId String   @map("member_id") @db.Uuid
+  role     String   @db.VarChar(50)
+  addedAt  DateTime @default(now()) @map("added_at") @db.Timestamp(6)
+  addedBy  String?  @map("added_by") @db.Uuid
+
+  managedByProviderId String? @map("managed_by_provider_id") @db.Uuid
+
+  member            OrganizationMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  adder             User?              @relation("OrganizationMemberExtraRoleAdder", fields: [addedBy], references: [id], onDelete: SetNull)
+  managedByProvider IdentityProvider?  @relation(fields: [managedByProviderId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, role])
+  @@index([managedByProviderId], map: "idx_organization_member_extra_roles_managed_by")
+  @@map("organization_member_extra_roles")
 }
 
 model OrganizationInvitation {
@@ -518,6 +539,23 @@ model SessionOrgGrant {
   @@id([sessionId, organizationId])
   @@index([expiresAt], map: "idx_session_org_grants_expires")
   @@map("session_org_grants")
+}
+
+model IdpExtraRoleRule {
+  id             String   @id @default(uuid()) @db.Uuid
+  providerId     String   @map("provider_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  value          String   @db.VarChar(256)
+  role           String   @db.VarChar(50)
+  createdBy      String?  @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  provider     IdentityProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, organizationId, value, role])
+  @@index([organizationId], map: "idx_idp_extra_role_rules_org")
+  @@map("idp_extra_role_rules")
 }
 
 model IdpProjectRule {
@@ -2252,9 +2290,11 @@ model IdentityProvider {
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
 
-  organization          Organization?        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization          Organization?                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   groupRules            IdpGroupRule[]
   projectRules          IdpProjectRule[]
+  extraRoleRules        IdpExtraRoleRule[]
+  managedExtraRoles     OrganizationMemberExtraRole[]
   managedProjectMembers ProjectMember[]
   autoCreateRules       IdpAutoCreateRule[]
   federatedIdentities   FederatedIdentity[]

@@ -3118,6 +3118,15 @@
     "bodyIds": [],
     "unseeded": []
   },
+  "GET /organizations/:id/sso/providers/:providerId/extra-role-rules": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "SsoAdminController.listExtraRoleRules",
+    "params": ["id:org", "providerId:ssoProvider"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
   "GET /organizations/:id/sso/providers/:providerId/project-rules": {
     "class": "resource-scoped",
     "auth": "authenticated",
@@ -6882,6 +6891,24 @@
     "auth": "authenticated",
     "handler": "JobsController.replaceSteps",
     "params": ["id:job"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "PUT /organizations/:id/members/:memberId/extra-roles": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "OrganizationsController.setMemberExtraRoles",
+    "params": ["id:org", "memberId:orgMember"],
+    "queryIds": [],
+    "bodyIds": [],
+    "unseeded": []
+  },
+  "PUT /organizations/:id/sso/providers/:providerId/extra-role-rules": {
+    "class": "resource-scoped",
+    "auth": "authenticated",
+    "handler": "SsoAdminController.replaceExtraRoleRules",
+    "params": ["id:org", "providerId:ssoProvider"],
     "queryIds": [],
     "bodyIds": [],
     "unseeded": []

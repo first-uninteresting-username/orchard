@@ -522,9 +522,9 @@ async function own(
   });
   if (access) {
     if (!deployment) throw new NotFoundException('Deployment not found');
-    const authz: AuthorizationService = state(door).moduleRef.get(AuthorizationService, {
-      strict: false
-    });
+    const authz = state(door)
+      .moduleRef.get<AuthorizationService>(AuthorizationService, { strict: false })
+      .baseRolesOnly();
     if (access.level === 'edit') {
       await authz.requireProjectEdit(deployment.projectId, userId!, access.action);
     } else {
