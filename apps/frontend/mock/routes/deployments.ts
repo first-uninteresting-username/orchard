@@ -3,7 +3,7 @@ import { BUCKET_MS, since, structured, tail } from '../logs.ts';
 import type { MockContext } from '../plugin.ts';
 import { STREAMING, notFound, reply, type Router } from '../router.ts';
 import { openStream, writeMessage } from '../events.ts';
-import { creator, deploymentSummary, ingress } from '../serialize.ts';
+import { access, creator, deploymentSummary, ingress } from '../serialize.ts';
 import { BUILD_FAILURES, SAMPLE_BUILD_LOG, type BuildFailureKind, type Store } from '../store.ts';
 import type { MockDeployment } from '../types.ts';
 import {
@@ -602,7 +602,10 @@ export function deploymentRoutes(r: Router, { store }: MockContext) {
 	r.get('/deployments/favicon', () => reply(404, { message: 'No favicon in mock mode' }));
 	r.get(
 		'/deployments/:id',
-		withDep((d) => deploymentDetail(store, d))
+		withDep((d) => ({
+			...deploymentDetail(store, d),
+			permissions: access(store, store.project(d.projectId)!).permissions
+		}))
 	);
 	r.post(
 		'/deployments/:id/icon',

@@ -234,6 +234,8 @@
 	type TabId = (typeof tabSections)[number]['id'] | `graft-${string}`;
 
 	let deployment = $state<Deployment | null>(null);
+	let permissions = $state<string[] | null>(null);
+	const can = (permission: string) => permissions?.includes(permission) ?? true;
 	const isDockerImageDeployment = $derived(!deployment?.githubRepo);
 	const graftProps = $derived(
 		deployment?.project && $selectedOrganization
@@ -1375,6 +1377,7 @@
 			startBuildPolling();
 		}
 
+		permissions = data.permissions ?? null;
 		if (!deployment) {
 			deployment = data;
 		} else {
@@ -3146,6 +3149,8 @@
 				{_activeBuild}
 				{_buildFailed}
 				{branch}
+				canEdit={can('project.edit')}
+				canStop={can('project.app.stop')}
 			>
 				{#snippet setup()}
 					<NextSteps

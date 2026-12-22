@@ -98,6 +98,7 @@ export function orgRow(store: Store, o: MockOrg) {
 		avatarUrl: o.avatarUrl,
 		plan: o.plan,
 		myRole: store.myRole(o.id),
+		myPermissions: orgPermissions(store, o.id),
 		createdAt: o.createdAt,
 		updatedAt: o.createdAt,
 		ssoEnforced: false,
@@ -113,6 +114,14 @@ export function orgRow(store: Store, o: MockOrg) {
 	};
 }
 
+export function orgPermissions(store: Store, orgId: string): string[] {
+	const role = store.myRole(orgId);
+	if (role === 'owner' || role === 'admin' || store.isSecurityManager(orgId)) {
+		return ['org.view', 'org.members.disable', 'org.audit.read', 'org.sso.read'];
+	}
+	return ['org.view'];
+}
+
 export function memberRow(store: Store, m: MockMember) {
 	const u = store.user(m.userId)!;
 	return {
@@ -120,6 +129,7 @@ export function memberRow(store: Store, m: MockMember) {
 		organizationId: m.organizationId,
 		userId: m.userId,
 		role: m.role,
+		extraRoles: (m.extraRoles ?? []).map((role) => ({ role, managed: false })),
 		addedAt: m.createdAt,
 		createdAt: m.createdAt,
 		projects: store
@@ -270,12 +280,15 @@ export function access(store: Store, p: MockProject) {
 	const orgRole = store.myRole(p.organizationId);
 	const isAdmin = orgRole === 'owner' || orgRole === 'admin';
 	const isOwner = p.ownerId === store.state.meId;
+	const isMember = isOwner || p.memberIds.includes(store.state.meId);
+	const canEdit = isAdmin || isMember || !store.isSecurityManager(p.organizationId);
 	return {
 		orgRole,
-		projectRole: isOwner ? 'admin' : p.memberIds.includes(store.state.meId) ? 'member' : null,
-		source: isAdmin ? 'orgAdmin' : 'projectMember',
+		projectRole: isOwner ? 'admin' : isMember ? 'member' : null,
+		source: isAdmin ? 'orgAdmin' : isMember ? 'projectMember' : 'extraRole',
 		canView: true,
-		canEdit: true,
+		canEdit,
+		permissions: ['project.view', 'project.app.stop', ...(canEdit ? ['project.edit'] : [])],
 		canManageMembers: isAdmin || isOwner,
 		canDelete: isAdmin || isOwner,
 		canTransferOwnership: isAdmin || isOwner

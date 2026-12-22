@@ -28,6 +28,7 @@ export interface MockMember {
 	organizationId: string;
 	userId: string;
 	role: Role;
+	extraRoles?: string[];
 	createdAt: string;
 }
 
