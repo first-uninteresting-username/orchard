@@ -22,7 +22,7 @@ import { rowMayBePending } from './row-pending';
 
 export const K8S_DELETED_REASON = 'resource deleted in k8s';
 
-const POSITIVE_TTL_MS = 10 * 60 * 1000;
+const POSITIVE_TTL_MS = 30 * 1000;
 const NEGATIVE_TTL_MS = 30 * 1000;
 const EMIT_COALESCE_MS = 500;
 const CONFIRM_AFTER_MS = 90 * 1000;
@@ -207,6 +207,7 @@ export class WorkloadConsumer implements OnModuleDestroy {
     // catching here would report the replica counts as written when they were
     // not, and the row would sit wrong until the deployment happened to change.
     if (type === 'delete') {
+      if (!(await this.stillAt(ctx, dep))) return;
       const removed = await this.prisma.k8sWorkload.deleteMany({
         where: { deploymentId: ctx.deploymentId }
       });
@@ -601,6 +602,23 @@ export class WorkloadConsumer implements OnModuleDestroy {
       projectId: ctx.projectId,
       payload
     });
+  }
+
+  forget(namespace: string, name: string): void {
+    this.ctxCache.delete(`${namespace}/${name}`);
+  }
+
+  private async stillAt(ctx: Ctx, dep: k8s.V1Deployment): Promise<boolean> {
+    const row = await this.prisma.deployment.findUnique({
+      where: { id: ctx.deploymentId },
+      select: { name: true, namespace: true }
+    });
+    if (row && row.name === dep.metadata?.name && row.namespace === dep.metadata?.namespace) {
+      return true;
+    }
+    this.absentSince.delete(ctx.deploymentId);
+    this.forget(dep.metadata?.namespace ?? '', dep.metadata?.name ?? '');
+    return false;
   }
 
   private async resolveCtx(obj: { metadata?: k8s.V1ObjectMeta }): Promise<Ctx | null> {

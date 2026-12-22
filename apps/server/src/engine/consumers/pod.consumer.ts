@@ -13,7 +13,7 @@ import { rowMayBePending } from './row-pending';
 
 export { computePodStatus, latestTermination } from '../pod-status';
 
-const POSITIVE_TTL_MS = 10 * 60 * 1000;
+const POSITIVE_TTL_MS = 30 * 1000;
 const NEGATIVE_TTL_MS = 30 * 1000;
 const EMIT_COALESCE_MS = 250;
 
@@ -400,6 +400,10 @@ export class PodConsumer implements OnModuleDestroy {
     } catch (err) {
       this.logger.warn(`crash state sweep failed: ${(err as Error)?.message ?? err}`);
     }
+  }
+
+  forget(namespace: string, name: string): void {
+    this.ctxCache.delete(`${namespace}/${name}`);
   }
 
   private async resolveCtx(
