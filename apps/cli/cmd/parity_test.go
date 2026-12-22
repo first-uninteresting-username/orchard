@@ -54,6 +54,7 @@ var routeCoverage = map[string]string{
 	"DELETE /organizations/:id/members/:memberId":              "member remove",
 	"POST /organizations/:id/members/:memberId/enable":         "member enable",
 	"PATCH /organizations/:id/members/:memberId":               "member set-role",
+	"PUT /organizations/:id/members/:memberId/extra-roles":     "member set-role",
 	"GET /organizations/:id/invitations":                       "member invites list",
 	"DELETE /organizations/:id/invitations/:invitationId":      "member invites cancel",
 	"POST /organizations/:id/invitations/:invitationId/resend": "member invites resend",
@@ -753,6 +754,9 @@ var routeExclusions = map[string]string{
 
 	"GET /grafts":                      "web UI graft bootstrap: which installed grafts the browser should load",
 	"GET /announcements/announcements": "announcements graft banner, web UI only",
+
+	"GET /organizations/:id/sso/providers/:providerId/extra-role-rules": "SSO admin config, web UI only",
+	"PUT /organizations/:id/sso/providers/:providerId/extra-role-rules": "SSO admin config, web UI only",
 }
 
 func loadAuthSnapshot(t *testing.T) map[string]string {
